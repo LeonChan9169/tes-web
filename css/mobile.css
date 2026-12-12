@@ -41,6 +41,18 @@
                transform var(--dur-slow) var(--ease-out);
   }
 
+  /* Reveal independen dari ANIMASI: aktif walaupun animasi global dimatikan. */
+  main .mobile-reveal-wait{
+    opacity:0!important;
+    transform:translateY(24px)!important;
+  }
+  main .mobile-reveal-show{
+    opacity:1!important;
+    transform:none!important;
+    transition:opacity 520ms var(--ease-out),
+               transform 520ms var(--ease-out);
+  }
+
   /* ---------- Header atas ringkas: logo kiri, tombol kanan ----------
      backdrop-filter pada <header> akan "mengurung" <nav> yang position:fixed di dalamnya
      (nav ikut menempel ke header, bukan ke layar). Maka blur dipindah ke ::before. */
@@ -305,6 +317,8 @@
 /* ---------- Hemat gerak ---------- */
 @media (max-width:768px) and (prefers-reduced-motion:reduce){
   header nav .pill{transition:none}
+  main .mobile-reveal-wait,
+  main .mobile-reveal-show{transition:none!important;transform:none!important}
 }
 
 
