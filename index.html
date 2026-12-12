@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Login | SiTUASI</title>
+<link rel="icon" type="image/jpeg" href="assets/logo-ubhi-lambang.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/login.css">
+<link rel="preload" as="image" href="assets/logo-ubhi-lambang.jpg">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800&family=Inter:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/splash.css">
+<script src="js/apps-script-config.js"></script>
+<script src="js/db.js"></script>
+<script>/* Splash: dipasang sebelum render pertama. Tidak dipasang bila halaman akan mengalihkan (sudah login). Pengaman 6,5 dtk. */
+(function(d){try{if(location.hash!=="#keluar"&&DB.sesi())return}catch(e){}d.classList.add("splash-aktif");setTimeout(function(){d.classList.remove("splash-aktif")},6500)})(document.documentElement)</script>
+<noscript><style>.splash{display:none!important}</style></noscript>
+</head>
+<body>
+<script src="js/splash.js"></script>
+<script>SiTUASISplash.mulai({halaman:"login",fokus:function(){return document.querySelector("#card").dataset.state==="form"?"#u":"#toForm"}})</script>
+<div class="bg" aria-hidden="true"><i class="a"></i><i class="b"></i><i class="c"></i></div>
+
+<main class="card init" id="card" data-state="welcome">
+  <!-- Latar sisi kanan (Welcome): garis dekoratif + ilustrasi besar -->
+  <div class="layer illus" aria-hidden="true"></div>
+  <svg class="layer w lines" viewBox="0 0 1120 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <path d="M830 120l70-34 70 34-70 34z M860 138v34c0 12 80 12 80 0v-34 M970 120v44"/>
+    <path d="M690 560c30-14 62-14 90 0v-60c-28-14-60-14-90 0z M780 560c28-14 60-14 90 0v-60c-30-14-62-14-90 0z"/>
+    <path d="M960 520l60-60 20 20-60 60-26 6z"/>
+    <circle cx="1010" cy="300" r="40"/><circle cx="650" cy="90" r="22"/>
+    <path d="M650 330c80-120 200-150 300-110" stroke-dasharray="3 9" stroke-linecap="round"/>
+  </svg>
+  <div class="layer w ill" aria-hidden="true"><img src="assets/ilustrasi-besar.svg" alt=""></div>
+  <div class="layer white"></div>
+
+  <!-- Panel berwarna dengan tepi kanan bergelombang -->
+  <div class="panel" aria-hidden="true">
+    <svg class="shape" viewBox="0 0 672 700" preserveAspectRatio="none">
+      <defs><linearGradient id="pg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--panel-top)"/><stop offset="1" style="stop-color:var(--panel-bottom)"/></linearGradient></defs>
+      <path d="M0 0H610C650 90 560 170 600 260S650 440 590 520S560 640 620 700H0Z" transform="translate(16 0)" style="fill:var(--panel-bottom)" opacity=".35"/>
+      <path d="M0 0H610C650 90 560 170 600 260S650 440 590 520S560 640 620 700H0Z" fill="url(#pg)"/>
+    </svg>
+    <div class="dw w"><i class="ring r1"></i><i class="ring r2"></i><i class="sq s1"></i><i class="sq s2"></i></div>
+    <div class="df f"><i class="sq s3"></i><i class="ring r3"></i><i class="ring r4"></i></div>
+  </div>
+
+  <!-- State Welcome -->
+  <div class="wtext w" id="wtext">
+    <h1>Selamat Datang di SiTUASI</h1>
+    <p class="sub">Sistem Pengumpulan Tugas Terintegrasi</p>
+    <p class="desc">Untuk tetap terhubung dengan perkuliahan, silakan login dengan akun SIAKAD Anda.</p>
+    <button type="button" class="btn ghost" id="toForm">LOGIN</button>
+  </div>
+
+  <!-- State Form -->
+  <form class="formblock" id="form" novalidate autocomplete="on">
+    <input type="hidden" name="_token" value="">
+    <h1 class="ttl stg" style="--i:0">Login SiTUASI</h1>
+
+    <div class="stg" style="--i:1">
+      <div class="pill" id="uw">
+        <svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+        <label class="sr" for="u">Username / Email</label>
+        <input id="u" name="username" type="text" placeholder="Username / Email" autocomplete="username" aria-describedby="um">
+      </div>
+      <p class="msg" id="um" aria-live="polite"></p>
+    </div>
+
+    <div class="stg" style="--i:2">
+      <div class="pill" id="pw">
+        <svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+        <label class="sr" for="p">Password</label>
+        <input id="p" name="password" type="password" placeholder="Password" autocomplete="current-password" aria-describedby="pm">
+        <button type="button" class="eye" id="eye" aria-label="Tampilkan password" aria-pressed="false">
+          <svg class="e1" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+          <svg class="e2" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4M6.5 6.6C3.7 8.3 2 12 2 12s3.5 7 10 7c1.7 0 3.2-.4 4.5-1"/></svg>
+        </button>
+      </div>
+      <p class="msg" id="pm" aria-live="polite"></p>
+    </div>
+
+    <div class="stg lnkw" style="--i:3"><a class="lnk" id="reset" href="#">Lupa password?</a></div>
+
+    <div class="stg act" style="--i:4">
+      <p class="gerr" id="gerr" role="alert"></p>
+      <button type="submit" class="btn main" id="submit"><span class="spin" id="spin" hidden></span><span id="lbl">LOGIN</span></button>
+    </div>
+
+    <p class="stg info" style="--i:5">Silakan login menggunakan akun yang diberikan oleh admin</p>
+  </form>
+
+  <div class="hello f" id="hello">
+    <h2>Halo!</h2>
+    <p>Kumpulkan tugas dan akses materi kuliah dengan mudah.</p>
+    <img src="assets/ilustrasi-kecil.svg" alt="">
+    <button type="button" class="btn ghost" id="back">KEMBALI</button>
+  </div>
+
+  <div class="logo"><img src="assets/logo-ubhi-horizontal.png" alt="Universitas Bhinneka PGRI"></div>
+</main>
+<p class="foot">© 2026 LPTIK Universitas Bhinneka PGRI</p>
+
+<script src="js/login.js"></script>
+</body>
+</html>

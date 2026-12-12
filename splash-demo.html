@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1280">
+<title>Pratinjau Splash | SiTUASI</title>
+<link rel="preload" as="image" href="assets/logo-ubhi-lambang.jpg">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/splash.css">
+<noscript><style>.splash{display:none!important}</style></noscript>
+<style>
+/* Halaman pratinjau saja (bukan bagian modul splash) */
+html,body{margin:0}
+body{min-width:1280px;min-height:100vh;display:grid;place-items:center;background:#EEF3FA;color:#333B47;font:400 15px/1.5 "Inter","Segoe UI",Arial,sans-serif}
+[data-theme=dark] body{background:#0F141C;color:#D5DCE6}
+.demo{width:640px;padding:36px 40px;border-radius:14px;background:#fff;box-shadow:0 24px 60px rgba(31,70,112,.18)}
+[data-theme=dark] .demo{background:#1A2130;box-shadow:none}
+h1{margin:0 0 8px;font:700 22px/1.3 "Montserrat","Segoe UI",Arial,sans-serif;color:#2F6197}
+[data-theme=dark] h1{color:#8DB8EC}
+.ctl{display:flex;gap:28px;align-items:flex-end;margin:22px 0 14px;flex-wrap:wrap}
+fieldset{margin:0;padding:0;border:0}legend{padding:0;margin-bottom:6px;font-weight:600;font-size:13px}
+label{margin-right:14px;cursor:pointer}
+button{padding:10px 20px;border:0;border-radius:8px;background:#2F6197;color:#fff;font:600 14px "Inter",sans-serif;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid #FF9800;outline-offset:2px}
+#log{min-height:22px;margin:0;font-size:13px;opacity:.8}
+</style>
+</head>
+<body>
+<!-- Modul splash dimuat sinkron di awal body -->
+<script src="js/splash.js"></script>
+<main class="demo" id="main" tabindex="-1">
+  <h1>Pratinjau animasi pembuka SiTUASI</h1>
+  <p>Pilih tema dan kecepatan, lalu putar ulang. Klik, Esc, Enter, atau Spasi melewati animasi.</p>
+  <div class="ctl">
+    <button type="button" id="ulang">Putar ulang</button>
+    <fieldset><legend>Tema</legend>
+      <label><input type="radio" name="tema" value="terang" checked> Terang</label>
+      <label><input type="radio" name="tema" value="gelap"> Gelap</label></fieldset>
+    <fieldset><legend>Kecepatan</legend>
+      <label><input type="radio" name="kec" value="1" checked> 1×</label>
+      <label><input type="radio" name="kec" value="0.5"> 0,5× (lebih pelan)</label></fieldset>
+  </div>
+  <p id="log" aria-live="polite"></p>
+</main>
+<script>
+function putar(){
+  var tema=document.querySelector("input[name=tema]:checked").value,
+      kec=parseFloat(document.querySelector("input[name=kec]:checked").value),
+      t0=performance.now(),log=document.getElementById("log");
+  document.documentElement.dataset.theme=tema==="gelap"?"dark":"light";
+  log.textContent="Memutar…";
+  document.addEventListener("situasi:splash-keluar",function(){
+    log.textContent="Event situasi:splash-keluar diterima pada "+Math.round(performance.now()-t0)+" ms (kecepatan "+kec+"×).";
+  },{once:true});
+  // halaman:"demo" selalu memutar, mengabaikan SPLASH_MODE
+  SiTUASISplash.mulai({halaman:"demo",tema:tema,kecepatan:kec,fokus:"#ulang"});
+}
+document.getElementById("ulang").addEventListener("click",putar);
+putar();
+</script>
+</body>
+</html>

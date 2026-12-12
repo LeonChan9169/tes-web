@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 150" fill="none">
+<!-- TODO: ganti dengan ilustrasi resmi SiTUASI (placeholder: buku terbuka dan centang) -->
+<ellipse cx="100" cy="138" rx="80" ry="7" fill="#fff" opacity=".18"/>
+<path d="M100 52c-18-10-44-10-68-4v78c24-6 50-6 68 4z" fill="#fff"/>
+<path d="M100 52c18-10 44-10 68-4v78c-24-6-50-6-68 4z" fill="#E3ECF8"/>
+<path d="M100 52v78" stroke="#2F6197" stroke-width="3"/>
+<path d="M46 68c14-3 30-3 42 2M46 84c14-3 30-3 42 2M112 70c12-5 28-5 42-2M112 86c12-5 28-5 42-2" stroke="#2F6197" stroke-opacity=".35" stroke-width="4" stroke-linecap="round"/>
+<circle cx="152" cy="40" r="22" fill="#FF9800"/><path d="M141 40l8 8 14-16" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

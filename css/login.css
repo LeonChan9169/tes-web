@@ -1,0 +1,238 @@
+/* ===== Variabel: warna, ukuran utama, durasi ===== */
+:root{
+  --bg-page:#EEF3FA;--bg-page-shape:#DCE6F5;--panel-top:#1B3B63;--panel-bottom:#2F6197;
+  --accent:#FF9800;--text-heading:#2F6197;--text-body:#333B47;--link:#2F6197;--card-bg:#FFFFFF;
+  --input-bg:#EEEEEE;--btn-from:#2F6197;--btn-to:#1F4670;--info-bg:#EAF2FB;--error:#C62828;
+  --illus-bg-1:#F6F9FD;--illus-bg-2:#E3ECF8;--muted:#55606E;--caps:#7A4300;
+  --dur:.8s;--ease:cubic-bezier(0.77,0,0.175,1);
+  --card-w:min(1120px,92vw);--card-h:max(560px,min(700px,82vh));
+  --font:"Montserrat","Segoe UI",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{min-width:1024px;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:var(--bg-page);color:var(--text-body);font-family:var(--font);overflow-x:hidden}
+body::before{content:"";flex:none;height:35px} /* penyeimbang teks hak cipta agar kartu tepat di tengah */
+h1,h2,p{margin:0}
+button{font-family:inherit}
+.sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+
+/* Latar halaman */
+.bg{position:fixed;inset:0;overflow:hidden;pointer-events:none}
+.bg i{position:absolute;border-radius:50%;background:var(--bg-page-shape);opacity:.7}
+.bg .a{width:640px;height:640px;left:-220px;top:-280px}
+.bg .b{width:720px;height:720px;right:-240px;bottom:-320px}
+.bg .c{width:360px;height:360px;right:14%;top:-190px;opacity:.45}
+
+
+/* Kartu */
+.card{position:relative;z-index:1;width:var(--card-w);height:var(--card-h);border-radius:12px;overflow:hidden;
+  background:var(--card-bg);box-shadow:0 24px 60px rgba(31,70,112,.18)}
+.card.busy{pointer-events:none}
+.card.init,.card.init *,.card.init *::before{transition:none!important;animation:none!important}
+.foot{position:relative;z-index:1;margin-top:20px;font-size:12px;color:var(--muted)}
+.layer{position:absolute;inset:0}
+.illus{background:linear-gradient(135deg,var(--illus-bg-1),var(--illus-bg-2))}
+.white{background:var(--card-bg);opacity:0;transition:opacity var(--dur) var(--ease)}
+[data-state=form] .white{opacity:1}
+
+
+/* Pola animasi: .w = hanya tampil di Welcome, .f = hanya tampil di Form (hanya transform dan opacity) */
+.w{opacity:1;transform:none;
+  transition:opacity calc(var(--dur)*.4) var(--ease) calc(var(--dur)*.6),transform calc(var(--dur)*.4) var(--ease) calc(var(--dur)*.6)}
+[data-state=form] .w{opacity:0;transform:translateX(60px);
+  transition:opacity calc(var(--dur)*.4) var(--ease),transform calc(var(--dur)*.4) var(--ease)}
+.f{opacity:0;transition:opacity calc(var(--dur)*.25) linear}
+[data-state=form] .f{opacity:1;transition:opacity calc(var(--dur)*.4) var(--ease) calc(var(--dur)*.5)}
+.stg{opacity:0;transform:translateX(-20px);
+  transition:opacity calc(var(--dur)*.3) var(--ease),transform calc(var(--dur)*.3) var(--ease)}
+[data-state=form] .stg{opacity:1;transform:none;
+  transition:opacity calc(var(--dur)*.55) var(--ease) calc(var(--dur)*.35 + var(--i)*60ms),
+             transform calc(var(--dur)*.55) var(--ease) calc(var(--dur)*.35 + var(--i)*60ms)}
+
+
+/* Panel berwarna: lebar 60% kartu; geser 64% kartu (=106,667% lebar panel) ke kanan */
+.panel{position:absolute;left:0;top:0;width:60%;height:100%;transition:transform var(--dur) var(--ease)}
+[data-state=form] .panel{transform:translateX(106.667%)}
+.panel .shape{position:absolute;inset:0;width:100%;height:100%}
+.ring{position:absolute;border-radius:50%;border:solid rgba(0,0,0,.14)}
+.sq{position:absolute;border-radius:22px;background:rgba(0,0,0,.14)}
+.dw,.df{position:absolute;inset:0}
+.r1{width:320px;height:320px;border-width:36px;left:-120px;bottom:-130px}
+.r2{width:96px;height:96px;border-width:14px;left:60%;top:20%}
+.s1{width:110px;height:110px;left:62%;top:-26px;transform:rotate(18deg)}
+.s2{width:76px;height:76px;left:50%;bottom:9%;transform:rotate(-14deg)}
+.s3{width:96px;height:96px;left:9%;top:13%;transform:rotate(16deg)}
+.r3{width:84px;height:84px;border-width:13px;left:44%;top:10%}
+.r4{width:320px;height:320px;border-width:36px;left:26%;bottom:-120px}
+
+
+/* Ilustrasi dan garis dekoratif (sisi kanan Welcome) */
+.lines{width:100%;height:100%;fill:none;stroke:var(--link);stroke-opacity:.1;stroke-width:2}
+.ill{left:44%;display:flex;align-items:center;justify-content:center}
+.ill img{height:60%;width:auto}
+
+
+/* Logo */
+.logo{position:absolute;top:28px;left:36px;z-index:5;padding:6px 12px}
+.logo::before{content:"";position:absolute;inset:0;border-radius:10px;background:#fff;transition:opacity var(--dur) var(--ease)}
+[data-state=form] .logo::before{opacity:0}
+.logo img{position:relative;display:block;height:40px;width:auto}
+
+
+/* Teks Welcome */
+.wtext,.hello{position:absolute;top:0;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff}
+.wtext{left:0;width:46%;padding:0 56px}
+.wtext h1{font-size:36px;line-height:1.2;font-weight:700}
+.wtext .sub{margin:10px 0 22px;font-size:14px;opacity:.85}
+.wtext .desc{margin-bottom:30px;font-size:15px;line-height:1.8;max-width:360px}
+.hello{left:64%;width:36%;padding:0 28px}
+.hello h2{font-size:34px;line-height:1.2;font-weight:700}
+.hello p{margin-top:12px;font-size:14px;line-height:1.7;max-width:300px}
+.hello img{width:180px;height:auto;margin:20px 0 24px}
+
+
+/* Tombol */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;width:220px;height:52px;border:0;border-radius:999px;
+  font:700 14px var(--font);letter-spacing:.08em;cursor:pointer;transition:transform .15s ease}
+.ghost{background:transparent;color:#fff;border:2px solid #fff}
+.ghost:hover{background:rgba(255,255,255,.15)}
+.main{color:#fff;background:linear-gradient(135deg,var(--btn-from),var(--btn-to));box-shadow:0 6px 16px rgba(31,70,112,.28)}
+.main:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 10px 22px rgba(31,70,112,.38)}
+.btn:active:not(:disabled){transform:scale(.98)}
+.main:disabled{cursor:progress}
+.btn:focus-visible,.eye:focus-visible,.lnk:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.spin{width:16px;height:16px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+
+/* Form */
+.formblock{position:absolute;left:0;top:0;width:64%;height:100%;display:flex;flex-direction:column;align-items:center;
+  padding-top:calc(var(--card-h)*.2 - 22px)}
+.formblock>*{width:440px;flex:none}
+.ttl{margin:0 0 22px;font-size:36px;line-height:44px;font-weight:700;color:var(--text-heading);text-align:center}
+.pill{position:relative;height:56px;border-radius:999px;background:var(--input-bg)}
+.pill:focus-within{outline:3px solid var(--accent);outline-offset:2px}
+.pill.err{box-shadow:inset 0 0 0 2px var(--error)}
+.pill input{width:100%;height:100%;padding:0 56px 0 52px;border:0;border-radius:999px;outline:0;background:transparent;
+  font:400 15px var(--font);color:var(--text-body)}
+.pill input::placeholder{color:#5A6270;opacity:1}
+.ic{position:absolute;left:20px;top:50%;margin-top:-9px;color:var(--muted);pointer-events:none}
+.eye{position:absolute;right:10px;top:10px;width:36px;height:36px;display:grid;place-items:center;border:0;border-radius:50%;
+  background:transparent;color:var(--muted);cursor:pointer}
+.eye[aria-pressed=true] .e1,.eye[aria-pressed=false] .e2{display:none}
+.msg{min-height:22px;padding:4px 0 0 22px;font-size:12px;line-height:18px;color:var(--error);text-align:left}
+.msg.warn{color:var(--caps)}
+.lnkw{margin:2px 0 14px;text-align:center}
+.lnk{font-size:12px;color:var(--link);text-decoration:underline}
+.act{display:flex;flex-direction:column;align-items:center}
+.gerr{display:none;width:100%;margin-bottom:12px;padding:10px 14px;border-radius:8px;border:1px solid rgba(198,40,40,.4);
+  background:#FDECEC;color:var(--error);font-size:12.5px;line-height:1.5;text-align:center}
+.gerr.on{display:block}
+.info{margin-top:14px;padding:10px 14px;border-radius:8px;border:1px dashed color-mix(in srgb,var(--link) 40%,transparent);
+  background:var(--info-bg);font-size:12.5px;line-height:1.5;text-align:center}
+
+
+/* Kurangi gerak: geseran diganti fade 150ms */
+@keyframes fa{from{opacity:0}to{opacity:1}}
+@keyframes fb{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){
+  :root{--dur:.15s}
+  .panel{transition:none}
+  [data-state=form] .panel{animation:fa var(--dur) linear}
+  [data-state=welcome] .panel{animation:fb var(--dur) linear}
+  .w,[data-state=form] .w,.stg,[data-state=form] .stg{transform:none!important}
+}
+
+
+/* ==========================================================================
+   Responsif Halaman Login — semua ukuran HP & tablet portrait (<= 820px)
+   Desktop (> 820px) tidak berubah. Kartu dibuat satu kolom dengan CSS grid:
+   baris 1 = logo, baris 2 = Welcome (membentang baris 2-3) atau Form, baris 3 = banner "Halo!".
+   Welcome, Form dan banner menumpuk di sel yang sama, jadi tinggi kartu TETAP saat state berganti
+   dan transisi opacity/transform bawaan (.w .f .stg) tetap berjalan mulus tanpa display:none.
+   ========================================================================== */
+@media (max-width:820px){
+  body{min-width:0;min-height:100dvh;padding:16px 14px;justify-content:center}
+  body::before{display:none}
+  .bg .a{width:320px;height:320px;left:-140px;top:-140px}
+  .bg .b{width:360px;height:360px;right:-150px;bottom:-160px}
+  .bg .c{display:none}
+
+  .card{
+    width:min(440px,100%);height:auto;min-height:520px;border-radius:20px;
+    display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto;
+  }
+  .lines,.ill{display:none}
+
+  /* Logo: baris pertama, selalu terbaca di atas biru (Welcome) maupun putih (Form) */
+  .logo{
+    position:relative;top:auto;left:auto;grid-row:1;grid-column:1;justify-self:center;
+    margin:20px auto 8px;padding:6px 14px;display:inline-flex;justify-content:center;
+    background:#FFFFFF;border-radius:12px;box-shadow:0 4px 14px rgba(17,24,39,.10);
+  }
+  .logo::before{display:none}
+  .logo img{height:34px}
+
+  /* Panel biru: mengisi seluruh kartu pada Welcome, naik & memudar pada Form */
+  .panel{
+    inset:0 auto 0 0;width:126%;height:100%;pointer-events:none;   /* lebih lebar dari kartu: tepi bergelombang terpotong di luar, tak ada strip putih */
+    transition:transform var(--dur) var(--ease),opacity var(--dur) var(--ease);
+  }
+  [data-state=form] .panel{transform:translateY(-100%);opacity:0}
+
+  /* State Welcome */
+  .wtext{
+    position:relative;left:auto;top:auto;width:100%;height:auto;
+    grid-column:1;grid-row:2 / 4;align-self:stretch;padding:12px 24px 36px;
+  }
+  .wtext h1{font-size:clamp(24px,6.8vw,30px)}
+  .wtext .sub{margin:8px 0 16px;font-size:13px}
+  .wtext .desc{margin-bottom:24px;font-size:14px;line-height:1.65}
+  .wtext .btn{width:min(240px,100%)}
+
+  /* State Form */
+  .formblock{
+    position:relative;left:auto;top:auto;width:100%;height:auto;
+    grid-column:1;grid-row:2;padding:10px 20px 20px;
+  }
+  .formblock>*{width:100%}
+  .ttl{font-size:clamp(24px,6.5vw,30px);line-height:1.25;margin-bottom:18px}
+  .pill{height:52px}
+  .pill input{font-size:16px}               /* 16px: mencegah auto-zoom Safari iOS */
+  .eye{top:8px}
+  .msg{overflow-wrap:anywhere}
+  .btn{width:100%;height:50px;font-size:13.5px}
+
+  /* Banner sapaan balik di bawah form */
+  .hello{
+    position:relative;left:auto;top:auto;width:100%;height:auto;
+    grid-column:1;grid-row:3;align-self:end;padding:20px 22px 26px;
+    background:linear-gradient(135deg,var(--panel-top),var(--panel-bottom));
+    border-radius:22px 22px 0 0;
+  }
+  .hello h2{font-size:24px}
+  .hello p{margin-top:8px;font-size:13px}
+  .hello img{width:110px;margin:12px 0 16px}
+  .hello .btn{width:auto;min-width:160px;height:42px;padding:0 24px}
+
+  .foot{margin-top:14px;font-size:11.5px;text-align:center}
+}
+@media (max-width:820px) and (max-height:640px){
+  .hello img{display:none}
+  .hello{padding:16px 22px 20px}
+  .logo{margin-top:14px}
+}
+@media (max-width:360px){
+  .formblock{padding:8px 14px 18px}
+  .hello img{display:none}
+  .wtext{padding:12px 18px 30px}
+}
+
+/* Kurangi gerak: tanpa pergeseran panel, hanya memudar 150ms */
+@media (max-width:820px) and (prefers-reduced-motion:reduce){
+  .panel{transition:opacity 150ms linear}
+  [data-state=form] .panel,[data-state=welcome] .panel{animation:none}
+  [data-state=form] .panel{transform:none;opacity:0}
+}

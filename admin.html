@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin & Dosen | SiTUASI</title>
+<link rel="icon" type="image/jpeg" href="assets/logo-ubhi-lambang.jpg">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Montserrat:wght@600;700&display=swap" rel="stylesheet">
+<script src="js/tema-awal.js"></script>
+<script src="js/apps-script-config.js"></script>
+<script src="js/db.js"></script>
+<style>
+:root{--bg:#F2F4F8;--card:#fff;--text:#131A26;--muted:#64708A;--border:#E3E8F0;--primary:#2F6197;--on-primary:#fff;--danger:#B42318;--danger-bg:#FDE8E8;--ok:#12703F;--ok-bg:#E3F6EC;--field:#fff}
+[data-theme="dark"]{--bg:#0B1220;--card:#111827;--text:#E8EDF5;--muted:#9AA6BC;--border:#243046;--primary:#6FA3DB;--on-primary:#0B1220;--danger:#FF8A80;--danger-bg:#3A1A1A;--ok:#6EE7A8;--ok-bg:#12301F;--field:#0B1220}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 Inter,system-ui,sans-serif;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+header{display:flex;align-items:center;gap:12px;padding:12px 24px;background:var(--card);border-bottom:1px solid var(--border)}
+header img{height:32px;border-radius:6px}.brand{font:700 18px Montserrat,system-ui,sans-serif}.sp{flex:1}.mu{color:var(--muted)}
+main{max-width:1180px;margin:0 auto;padding:24px}
+h1{font:700 22px Montserrat,system-ui,sans-serif;margin:0 0 4px}h2{font:600 16px Montserrat,system-ui,sans-serif;margin:0 0 14px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+.tab{border:1px solid var(--border);background:var(--card);color:var(--text);padding:8px 16px;border-radius:999px;font:inherit;font-weight:600;cursor:pointer}
+.tab[aria-selected="true"]{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
+.tab b{margin-left:6px;opacity:.8}
+.grid{display:grid;grid-template-columns:minmax(300px,400px) minmax(0,1fr);gap:20px;align-items:start}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px}
+label{display:block;font-weight:600;margin:10px 0 4px}
+input,select,textarea{width:100%;padding:9px 11px;border:1px solid var(--border);border-radius:9px;background:var(--field);color:var(--text);font:inherit}
+textarea{min-height:92px;resize:vertical}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--primary);outline-offset:1px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.row.one{grid-template-columns:1fr}
+.grid>*,.row>*{min-width:0}input{max-width:100%;min-width:0}input[type=file]{padding:7px 9px}.hint{display:block;color:var(--muted);font-size:12px;margin-top:4px}
+.btn{border:0;border-radius:9px;padding:10px 16px;font:inherit;font-weight:600;cursor:pointer;background:var(--primary);color:var(--on-primary)}
+.btn.g{background:transparent;color:var(--text);border:1px solid var(--border)}.btn.d{background:var(--danger-bg);color:var(--danger)}.btn.s{padding:5px 10px;font-size:12px}
+form .btn{margin-top:16px;width:100%}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--border);vertical-align:top}th{color:var(--muted);font-weight:600;font-size:12px}
+td small{display:block;color:var(--muted)}.empty{padding:24px;text-align:center;color:var(--muted)}
+.tag{display:inline-block;padding:2px 9px;border-radius:999px;background:var(--ok-bg);color:var(--ok);font-size:12px;font-weight:600}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ok-bg);color:var(--ok);padding:10px 18px;border-radius:10px;font-weight:600;box-shadow:0 8px 30px rgba(0,0,0,.18);opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.on{opacity:1}#toast.err{background:var(--danger-bg);color:var(--danger)}
+.foot{margin-top:24px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.bar{margin:12px 0 0}.hint.ok{color:var(--ok)}.hint.bad{color:var(--danger)}
+/* Dialog edit akun */
+dialog{border:1px solid var(--border);border-radius:16px;background:var(--card);color:var(--text);padding:0;width:min(680px,calc(100vw - 32px));max-height:calc(100vh - 48px);box-shadow:0 20px 60px rgba(0,0,0,.35);overflow:hidden}
+dialog::backdrop{background:rgba(8,12,20,.6)}
+#f-edit{display:flex;flex-direction:column;max-height:calc(100vh - 50px)}
+#f-edit .dh{display:flex;align-items:center;gap:12px;padding:16px 22px;border-bottom:1px solid var(--border)}#f-edit .dh h2{margin:0;flex:1;min-width:0;overflow-wrap:anywhere}
+#f-edit .db{padding:4px 22px 18px;overflow-y:auto}
+#f-edit .df{display:flex;gap:10px;justify-content:flex-end;padding:14px 22px;border-top:1px solid var(--border)}
+#f-edit .btn{margin-top:0;width:auto}
+#f-edit h3{font:600 14px Montserrat,system-ui,sans-serif;margin:22px 0 4px}
+.et-bar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 6px}
+.et{display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--border)}.et b{display:block;font-weight:600;overflow-wrap:anywhere}.et small{display:block;color:var(--muted)}
+.et select{width:100%}.et.chg select{border-color:var(--primary);box-shadow:0 0 0 1px var(--primary)}
+.ak{white-space:nowrap}.ak .btn+.btn{margin-left:6px}.pg{display:inline-block;padding:2px 9px;border-radius:999px;background:var(--bg);border:1px solid var(--border);font-size:12px;font-weight:600;white-space:nowrap}
+.status-badge{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:600}.status-badge.tepat{background:var(--ok-bg);color:var(--ok)}.status-badge.terlambat{background:var(--danger-bg);color:var(--danger)}.status-badge.belum{background:var(--bg);color:var(--muted)}
+/* Toolbar filter + daftar kartu yang bisa di-scroll */
+.card-h{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:12px}.card-h h2{margin:0}.cnt{color:var(--muted);font-size:12px;font-weight:600}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}.tools input,.tools select{width:auto;min-width:0;flex:1 1 150px}.tools input[type=search]{flex:1 1 100%}
+.scl{max-height:min(68vh,640px);overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:10px;padding:2px 6px 2px 0;scrollbar-width:thin}
+.scl.big{max-height:min(74vh,760px)}
+.it{border:1px solid var(--border);border-radius:12px;padding:12px 14px;background:var(--bg)}
+.it-h{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}.it-t{min-width:0}.it-t b{display:block;overflow-wrap:anywhere}.it-t small{display:block;color:var(--muted)}
+.it-k{margin:8px 0 0;color:var(--text);overflow-wrap:anywhere}
+.it-m{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px;color:var(--muted);font-size:12px}
+.it-f{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:10px}
+.stt{flex:none;display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid var(--border);background:var(--card);color:var(--muted)}
+.stt.aktif{background:var(--ok-bg);color:var(--ok);border-color:transparent}.stt.berakhir{background:var(--danger-bg);color:var(--danger);border-color:transparent}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:0 0 12px}
+.chip{border:1px solid var(--border);background:var(--bg);color:var(--text);border-radius:12px;padding:8px 12px;text-align:left;font:inherit;cursor:pointer}
+.chip b{display:block;font:700 20px Montserrat,system-ui,sans-serif;line-height:1.2}.chip span{font-size:12px;color:var(--muted)}
+.chip[aria-pressed="true"]{border-color:var(--primary);box-shadow:0 0 0 1px var(--primary)}
+.chip.ok b{color:var(--ok)}.chip.bad b{color:var(--danger)}
+.bar2{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 10px;color:var(--muted);font-size:12px}.bar2 .sp{flex:1}
+.grp{flex:0 0 auto;min-width:0;border:1px solid var(--border);border-radius:12px;background:var(--bg);overflow:hidden}
+.grp>summary{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 18px;gap:12px;align-items:center;padding:10px 14px;cursor:pointer;list-style:none}
+.grp>summary::-webkit-details-marker{display:none}
+.grp>summary:focus-visible{outline:2px solid var(--primary);outline-offset:-2px}
+.g-t,.g-p{min-width:0}.g-t b{display:block;overflow-wrap:anywhere}.g-t small{display:block;color:var(--muted);overflow-wrap:anywhere}
+.g-p small{display:block;margin-top:4px;color:var(--muted);font-size:12px}
+.pb{display:flex;height:8px;border-radius:99px;overflow:hidden;background:var(--border)}.pb i{display:block;height:100%}.pb .ok{background:var(--ok)}.pb .bad{background:var(--danger)}
+.chev{width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .15s;justify-self:end;margin-right:4px}
+.grp[open]>summary .chev{transform:rotate(-135deg)}
+.grp[open]>summary{border-bottom:1px solid var(--border)}
+.g-b{max-height:300px;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;background:var(--card)}
+.rw{display:grid;grid-template-columns:minmax(0,1fr) minmax(120px,.5fr);gap:6px 12px;align-items:start;padding:9px 14px;border-bottom:1px solid var(--border)}.rw:last-child{border-bottom:0}
+.rw>div{min-width:0;overflow-wrap:anywhere}.rw-a b{display:block;font-weight:600;overflow-wrap:anywhere}.rw small{display:block;color:var(--muted);overflow-wrap:anywhere}.rw a{overflow-wrap:anywhere}
+.rw-status{justify-self:end;text-align:right}.rw-meta{grid-column:1/-1}
+.rw .status-badge{max-width:100%;white-space:normal;text-align:center;line-height:1.35}
+#l-matakuliah table{table-layout:fixed}
+#l-matakuliah th:first-child,#l-matakuliah td:first-child{width:auto;overflow-wrap:anywhere}
+#l-matakuliah th:last-child,#l-matakuliah td:last-child{width:96px;text-align:right}
+#l-matakuliah .btn{width:auto;margin:0}
+.late{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:99px;background:var(--danger-bg);color:var(--danger);font-size:11px;font-weight:600}
+.more{align-self:center;margin:4px 0}
+@media(max-width:920px){.grp>summary{grid-template-columns:minmax(0,1fr) 18px}.g-p{grid-column:1/2;grid-row:2}.scl,.scl.big{max-height:70vh}}
+@media(max-width:560px){.rw{grid-template-columns:minmax(0,1fr)}.rw-status{justify-self:start;text-align:left}.rw-meta{grid-column:auto}}
+@media(max-width:820px){.et{grid-template-columns:1fr}.grid{grid-template-columns:1fr}header{padding:12px 16px}main{padding:16px}.row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+ <img src="assets/logo-ubhi-lambang.jpg" alt="Lambang Universitas Bhinneka PGRI"><span class="brand">SiTUASI · Admin</span>
+ <span class="sp"></span><span class="mu" id="who"></span><button class="btn g s" id="out" type="button">Keluar</button>
+</header>
+<main>
+ <h1>Kelola Data</h1>
+ <p class="mu" id="sync-intro">Mata kuliah, tugas, materi, dan pengumuman akan disinkronkan ke Google Drive agar tampil di perangkat lain setelah Apps Script dikonfigurasi.</p>
+ <div class="foot bar"><button class="btn" id="btn-export-json" type="button">Export / Download data.json</button><button class="btn g" id="btn-copy-json" type="button">Copy JSON</button><small class="mu" id="json-status">Siap diekspor ke data.json</small></div>
+ <div class="foot bar" id="gas-panel">
+  <input id="gas-key" type="password" autocomplete="off" placeholder="Kunci sinkronisasi admin" aria-label="Kunci sinkronisasi admin">
+  <button class="btn g" id="gas-save-key" type="button">Gunakan kunci</button>
+  <button class="btn g" id="gas-bootstrap" type="button" hidden>Salin data lokal ke cloud</button>
+  <small class="mu" id="gas-status" role="status"></small>
+ </div>
+ <div class="tabs" role="tablist" aria-label="Jenis data">
+  <button class="tab" role="tab" data-tab="akun" aria-selected="true">Akun Mahasiswa<b id="n-akun">0</b></button>
+  <button class="tab" role="tab" data-tab="matakuliah" aria-selected="false">Mata Kuliah<b id="n-matakuliah">0</b></button>
+  <button class="tab" role="tab" data-tab="tugas" aria-selected="false">Tugas<b id="n-tugas">0</b></button>
+  <button class="tab" role="tab" data-tab="materi" aria-selected="false">Materi<b id="n-materi">0</b></button>
+  <button class="tab" role="tab" data-tab="pengumuman" aria-selected="false">Pengumuman<b id="n-pengumuman">0</b></button>
+  <button class="tab" role="tab" data-tab="pengumpulan" aria-selected="false">Pengumpulan Mahasiswa<b id="n-pengumpulan">0</b></button>
+ </div>
+
+ <section class="grid" data-p="akun">
+  <form class="card" id="f-akun" autocomplete="off"><h2>Tambah akun</h2>
+   <label for="a-user">Username</label><input id="a-user" name="username" required placeholder="mis. LeonChan">
+   <label for="a-pw">Password</label><input id="a-pw" name="pw" type="text" required placeholder="minimal 6 karakter">
+   <label for="a-nama">Nama lengkap</label><input id="a-nama" name="nama" required placeholder="mis. Leon Chan">
+   <div class="row"><div><label for="a-nim">NIM</label><input id="a-nim" name="nim" placeholder="2026010001"></div><div><label for="a-kelas">Kelas</label><input id="a-kelas" name="kelas" placeholder="3A"></div></div>
+   <label for="a-prodi">Program studi</label><input id="a-prodi" name="prodi" placeholder="Pendidikan Teknologi Informasi">
+   <div class="row"><div><label for="a-ang">Angkatan</label><input id="a-ang" name="angkatan" placeholder="2023"></div><div><label for="a-mail">Email</label><input id="a-mail" name="email" type="email" placeholder="nama@kampus.example"></div></div>
+   <label for="a-role">Peran</label><select id="a-role" name="role"><option value="mahasiswa">Mahasiswa (masuk ke dashboard)</option><option value="dosen">Dosen (memantau pengumpulan)</option><option value="admin">Admin (kelola semua data)</option></select>
+   <button class="btn" type="submit">Tambah akun</button></form>
+  <div class="card tw"><h2>Daftar akun</h2><p class="hint" id="akun-cloud-hint">Gunakan kunci sinkronisasi admin untuk memuat daftar akun cloud dan menggabungkan akun lama dari browser ini.</p><div id="l-akun"></div></div>
+ </section>
+
+ <section class="grid" data-p="matakuliah" hidden>
+  <form class="card" id="f-matakuliah" autocomplete="off"><h2>Tambah mata kuliah</h2>
+   <label for="mk-nama">Nama mata kuliah</label><input id="mk-nama" name="nama" required maxlength="120" placeholder="mis. Dasar Pemrograman">
+   <button class="btn" type="submit">Tambah mata kuliah</button>
+  </form>
+  <div class="card"><div class="card-h"><h2>Daftar mata kuliah</h2><span class="cnt" id="c-matakuliah"></span></div><div id="l-matakuliah"></div></div>
+ </section>
+
+ <section class="grid" data-p="tugas" hidden>
+  <form class="card" id="f-tugas" autocomplete="off"><h2>Tambah tugas</h2>
+   <label for="t-judul">Judul tugas</label><input id="t-judul" name="judul" required placeholder="mis. Tugas Dasar Pemrograman">
+   <label for="t-mk">Mata kuliah</label><input id="t-mk" name="mk" required list="dl-mk" placeholder="mis. Dasar Pemrograman">
+   <label for="t-ket">Keterangan tugas</label><textarea id="t-ket" name="ket" placeholder="Jelaskan apa yang harus dikerjakan…"></textarea>
+   <label for="t-file">Lampiran soal (berkas)</label><input id="t-file" name="file" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.zip,.png,.jpg,.jpeg,.txt"><span class="hint" id="t-file-hint">Opsional. Tanpa sinkronisasi, berkas hanya tersimpan di browser ini.</span>
+   <div class="row one"><div><label for="t-mulai">Tanggal mulai</label><input id="t-mulai" name="mulai" type="datetime-local"></div><div><label for="t-dl">Deadline</label><input id="t-dl" name="deadline" type="datetime-local" required></div></div>
+   <label for="t-drive">Link Google Drive Lampiran Soal (PDF / DOCX)</label><input id="t-drive" name="driveUrl" type="url" placeholder="https://drive.google.com/file/d/FILE_ID/view?usp=sharing"><span class="hint" id="t-drive-st"></span>
+   <label for="t-tipe">Format Dokumen</label><select id="t-tipe" name="tipe"><option value="pdf">PDF (.pdf)</option><option value="docx">Word (.docx)</option></select>
+   <button class="btn" type="submit">Tambah tugas</button></form>
+  <div class="card"><div class="card-h"><h2>Daftar tugas</h2><span class="cnt" id="c-tugas"></span></div>
+   <div class="tools"><input id="q-tugas" type="search" placeholder="Cari judul, mata kuliah, keterangan" aria-label="Cari tugas">
+    <select id="mk-tugas" aria-label="Filter mata kuliah"><option value="">Semua mata kuliah</option></select>
+    <select id="st-tugas" aria-label="Filter status tugas"><option value="">Semua status</option><option value="aktif">Aktif</option><option value="belum">Belum dimulai</option><option value="berakhir">Berakhir</option></select>
+    <select id="so-tugas" aria-label="Urutkan tugas"><option value="deadline">Deadline terdekat</option><option value="baru">Terbaru dibuat</option><option value="judul">Judul A–Z</option></select></div>
+   <div id="l-tugas" class="scl"></div></div>
+ </section>
+
+ <section class="grid" data-p="materi" hidden>
+  <form class="card" id="f-materi" autocomplete="off"><h2>Tambah materi</h2>
+   <label for="m-judul">Judul materi</label><input id="m-judul" name="judul" required placeholder="mis. Algoritma dan Flowchart">
+   <label for="m-mk">Mata kuliah</label><input id="m-mk" name="mk" required list="dl-mk" placeholder="mis. Dasar Pemrograman">
+   <label for="m-ket">Keterangan materi</label><textarea id="m-ket" name="ket" placeholder="Ringkasan isi materi…"></textarea>
+   <label for="m-file">Berkas materi</label><input id="m-file" name="file" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.zip,.png,.jpg,.jpeg,.txt"><span class="hint" id="m-file-hint">Opsional. Tanpa sinkronisasi, berkas hanya tersimpan di browser ini.</span>
+   <label for="m-drive">Link Google Drive Materi (PDF / DOCX)</label><input id="m-drive" name="driveUrl" type="url" placeholder="https://drive.google.com/file/d/FILE_ID/view?usp=sharing"><span class="hint" id="m-drive-st"></span>
+   <div class="row"><div><label for="m-tipe">Format Dokumen</label><select id="m-tipe" name="tipe"><option value="pdf">PDF (.pdf)</option><option value="docx">Word (.docx)</option></select></div><div><label for="m-kb">Ukuran file (KB)</label><input id="m-kb" name="kb" type="number" min="1" step="1" value="500"></div></div>
+   <button class="btn" type="submit">Tambah materi</button></form>
+  <div class="card"><div class="card-h"><h2>Daftar materi</h2><span class="cnt" id="c-materi"></span></div>
+   <div class="tools"><input id="q-materi" type="search" placeholder="Cari judul, mata kuliah, keterangan" aria-label="Cari materi">
+    <select id="mk-materi" aria-label="Filter mata kuliah"><option value="">Semua mata kuliah</option></select>
+    <select id="so-materi" aria-label="Urutkan materi"><option value="baru">Terbaru diunggah</option><option value="lama">Terlama</option><option value="judul">Judul A–Z</option></select></div>
+   <div id="l-materi" class="scl"></div></div>
+ </section>
+
+ <section class="grid" data-p="pengumuman" hidden>
+  <form class="card" id="f-pengumuman" autocomplete="off"><h2>Tambah pengumuman</h2>
+   <label for="p-judul">Judul</label><input id="p-judul" name="judul" required maxlength="120" placeholder="mis. Perubahan jadwal perkuliahan">
+   <label for="p-isi">Isi pengumuman</label><textarea id="p-isi" name="isi" required maxlength="2000" placeholder="Tuliskan informasi yang perlu diketahui mahasiswa"></textarea>
+   <span class="hint">Pengumuman akan tampil di dashboard mahasiswa.</span>
+   <button class="btn" type="submit">Terbitkan pengumuman</button>
+  </form>
+  <div class="card"><div class="card-h"><h2>Daftar pengumuman</h2><span class="cnt" id="c-pengumuman"></span></div><div id="l-pengumuman" class="scl"></div></div>
+ </section>
+
+  <section class="card" data-p="pengumpulan" hidden>
+   <div class="card-h"><h2>Pemantauan tugas mahasiswa</h2></div>
+   <div class="tools">
+    <input id="q-pengumpulan" type="search" placeholder="Cari nama, NIM, tugas, atau mata kuliah" aria-label="Cari pengumpulan mahasiswa">
+    <select id="v-pengumpulan" aria-label="Tampilan"><option value="tugas">Kelompokkan per tugas</option><option value="mhs">Kelompokkan per mahasiswa</option></select>
+    <select id="mk-pengumpulan" aria-label="Filter mata kuliah"><option value="">Semua mata kuliah</option></select>
+    <select id="kelas-pengumpulan" aria-label="Filter kelas"><option value="">Semua kelas</option></select>
+    <select id="f-status-pengumpulan" aria-label="Filter status"><option value="">Semua status</option><option value="belum">Belum dikumpulkan</option><option value="tepat">Tepat waktu</option><option value="terlambat">Terlambat</option></select>
+    <select id="so-pengumpulan" aria-label="Urutkan"></select>
+   </div>
+   <div id="s-pengumpulan" class="sum"></div>
+   <div class="bar2"><span id="i-pengumpulan"></span><span class="sp"></span><button class="btn g s" id="p-buka" type="button">Buka semua</button><button class="btn g s" id="p-tutup" type="button">Tutup semua</button></div>
+   <div id="l-pengumpulan" class="scl big"></div>
+  </section>
+
+ <datalist id="dl-mk"></datalist>
+ <div class="foot"><button class="btn d s" id="reset" type="button">Ganti isi dengan contoh PTI Jan 2026–Jan 2027</button><span class="mu">Mengganti semua mata kuliah, tugas, dan materi; akun serta riwayat pengumpulan tetap. Contoh generik, bukan kurikulum resmi, tanpa lampiran berkas.</span></div>
+</main>
+<dialog id="dlg" aria-labelledby="e-judul">
+ <form id="f-edit" autocomplete="off" novalidate>
+  <div class="dh"><h2 id="e-judul">Edit akun</h2><button class="btn g s" type="button" id="e-x" aria-label="Tutup">Tutup</button></div>
+  <div class="db">
+   <label for="e-user">Username</label><input id="e-user" name="username" readonly><span class="hint">Username tidak bisa diubah.</span>
+   <label for="e-nama">Nama lengkap</label><input id="e-nama" name="nama" required>
+   <label for="e-mail">Email (Gmail)</label><input id="e-mail" name="email" type="email" placeholder="nama@gmail.com">
+   <label for="e-pw">Sandi baru</label><input id="e-pw" name="pw" type="text" placeholder="Kosongkan jika tidak diganti (minimal 6 karakter)">
+   <div class="row"><div><label for="e-nim">NIM</label><input id="e-nim" name="nim"></div><div><label for="e-kelas">Kelas</label><input id="e-kelas" name="kelas"></div></div>
+   <div class="row"><div><label for="e-prodi">Program studi</label><input id="e-prodi" name="prodi"></div><div><label for="e-ang">Angkatan</label><input id="e-ang" name="angkatan"></div></div>
+   <div id="e-tugas">
+    <h3>Status tugas mahasiswa</h3>
+    <span class="hint">Ubah status pengumpulan tiap tugas. Perubahan tampil di dashboard mahasiswa setelah halaman dimuat ulang.</span>
+    <div class="et-bar"><button class="btn g s" type="button" id="e-semua">Tandai semua selesai</button><button class="btn g s" type="button" id="e-nol">Tandai semua belum</button></div>
+    <div id="e-list"></div>
+   </div>
+  </div>
+  <div class="df"><button class="btn g" type="button" id="e-batal">Batal</button><button class="btn" type="submit">Simpan perubahan</button></div>
+ </form>
+</dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+(async()=>{
+await DB.siap;
+const ses=DB.wajib(["admin","dosen"]);if(!ses)return;
+const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=t=>new Date(t).toLocaleString("id-ID",{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"});
+const cut=(s,n=90)=>s&&s.length>n?s.slice(0,n)+"…":s||"";
+const ukr=kb=>kb<1024?kb+" KB":(kb/1024).toFixed(1).replace(".",",")+" MB";
+const brk=b=>b?`<small>Berkas: ${esc(b.nama)} (${ukr(b.kb)})</small>`:"";
+/* Ambil FILE_ID dari link berbagi Google Drive (/file/d/ID/... atau ?id=ID); string kosong bila tidak valid */
+function ekstrakDriveId(url) {
+  if (!url) return "";
+  const s = String(url).trim();
+  if (/\/folders\//.test(s)) return "";
+  const m = s.match(/\/file\/d\/([a-zA-Z0-9_-]+)/) || s.match(/\/(?:document|presentation|spreadsheets)\/d\/([a-zA-Z0-9_-]+)/) || s.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+  return m ? m[1] : (/^[a-zA-Z0-9_-]{20,}$/.test(s) ? s : "");
+}
+const gd=x=>x.driveId?`<small><span class="tag">GDrive · ${esc(String(x.tipe||"pdf").toUpperCase())}</span></small>`:"";
+/* Pratinjau status link Google Drive di bawah kolom input */
+function segarDrive(){[["#t-drive","#t-drive-st"],["#m-drive","#m-drive-st"]].forEach(([i,o])=>{
+ const u=$(i).value.trim(),id=ekstrakDriveId(u),e=$(o);
+ e.className="hint"+(u?(id?" ok":" bad"):"");
+ e.textContent=!u?"Opsional. Atur akses berbagi ke \"Siapa saja yang memiliki link\" agar mahasiswa bisa membukanya.":id?"✓ Link valid · FILE_ID: "+id:"✗ Link tidak valid. Tempel link berbagi satu file (bukan folder) dari Google Drive/Docs"})}
+const MAKS=20*1048576,TIPE=/\.(pdf|docx?|pptx?|xlsx?|zip|png|jpe?g|txt)$/i;
+/* Validasi lalu simpan berkas ke IndexedDB; kembalikan {b:metadata|null} atau {err} */
+async function ambil(f){const file=f.elements.file.files[0];if(!file)return{b:null};
+ if(!file.size)return{err:"Berkas kosong. Pilih berkas lain."};
+ if(DB.appsScriptAktif()&&file.size>5*1048576)return{err:"Unggahan otomatis dibatasi 5 MB. Untuk berkas lebih besar, gunakan link Google Drive."};
+ if(file.size>MAKS)return{err:"Ukuran berkas melebihi 20 MB."};
+ if(!TIPE.test(file.name))return{err:"Tipe berkas tidak didukung."};
+ try{return{b:await DB.simpanBerkas(file)}}catch(e){return{err:"Berkas gagal disimpan di browser (penyimpanan penuh atau tidak didukung)."}}}
+const empty=t=>`<div class="empty">${t}</div>`;
+/* Status pengumpulan satu tugas milik satu mahasiswa: belum | tepat | terlambat */
+const stNow=k=>k&&k.riw&&k.riw.length?k.riw[k.riw.length-1].st:"belum";
+const STL={belum:"Belum dikumpulkan",tepat:"Selesai · tepat waktu",terlambat:"Selesai · terlambat"};
+let tt;function toast(t,err){const e=$("#toast");e.textContent=t;e.className="on"+(err?" err":"");clearTimeout(tt);tt=setTimeout(()=>e.className="",2800)}
+$("#who").textContent="Masuk sebagai "+ses.username+(ses.role==="dosen"?" · Dosen":"");
+if(ses.role==="dosen"){
+ document.querySelectorAll('.tab[data-tab="akun"],.tab[data-tab="matakuliah"],.tab[data-tab="tugas"],.tab[data-tab="materi"],.tab[data-tab="pengumuman"],[data-p="akun"],[data-p="matakuliah"],[data-p="tugas"],[data-p="materi"]').forEach(el=>el.hidden=true);
+ document.querySelectorAll(".foot.bar,main>.foot:not(.bar)").forEach(el=>el.hidden=true);
+ document.querySelector("h1").textContent="Pemantauan Pengumpulan";
+ $("#sync-intro").textContent="Lihat status tugas dan berkas yang dikumpulkan setiap mahasiswa.";
+ document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.tab==="pengumpulan")));
+ document.querySelectorAll("[data-p]").forEach(p=>p.hidden=p.dataset.p!=="pengumpulan");
+}
+
+/* Penanda data lokal untuk mode fallback dan ekspor manual */
+const KS="situasi.admin.sinkron",TXT_DRAF="Ada perubahan belum diekspor · Klik Export / Download data.json";
+const getSk=()=>{try{return localStorage.getItem(KS)||""}catch(e){return ""}};
+const setSk=v=>{try{v?localStorage.setItem(KS,v):localStorage.removeItem(KS)}catch(e){}};
+const stJson=t=>{$("#json-status").textContent=t};
+const tandaiDraf=()=>{setSk("draf");stJson(TXT_DRAF)};
+const GAS_KEY="situasi.apps-script.key";
+const gasKey=()=>{try{return sessionStorage.getItem(GAS_KEY)||""}catch(e){return ""}};
+const gasStatus=t=>{$("#gas-status").textContent=t};
+let akunCloud=null;
+const akunAktif=d=>DB.appsScriptAktif()?(akunCloud||[]):d.akun;
+let cloudKosong=false;
+if(DB.appsScriptAktif()){
+ $("#gas-key").value=gasKey();
+ $("#sync-intro").textContent="Mata kuliah, tugas, materi, dan pengumuman tersinkron ke Drive. File yang diunggah otomatis dibagikan dengan siapa saja yang memiliki link.";
+ $("#t-file-hint").textContent=$("#m-file-hint").textContent="Opsional. Maks. 5 MB; file otomatis disimpan di Drive dan dapat dibuka siapa saja yang memiliki link.";
+ gasStatus("Menghubungkan ke Apps Script…");
+ try{
+  const pub=await Promise.race([DB.muatPublik(true),new Promise((_,no)=>setTimeout(()=>no(new Error("Apps Script tidak merespons dalam 8 detik.")),8000))]);
+  if(!pub||!Array.isArray(pub.materi)||!Array.isArray(pub.tugas))throw new Error("Data dari Apps Script tidak valid.");
+  cloudKosong=!(pub.matakuliah||[]).length&&!pub.materi.length&&!pub.tugas.length&&!(pub.pengumuman||[]).length;
+  if(!cloudKosong){const d=DB.muat();d.matakuliah=Array.isArray(pub.matakuliah)?pub.matakuliah:[];d.materi=pub.materi;d.tugas=pub.tugas;d.pengumuman=Array.isArray(pub.pengumuman)?pub.pengumuman:[];DB.simpan(d)}
+  $("#gas-bootstrap").hidden=!cloudKosong;
+  gasStatus(pub.recoveryRequired?pub.recoveryMessage:cloudKosong?"Cloud masih kosong. Simpan data lokal ke cloud satu kali.":"Tersambung · data dimuat dari Drive.");
+ }catch(error){gasStatus(error.message);toast("Gagal memuat data Apps Script: "+error.message,1)}
+}else{
+ $("#sync-intro").textContent="Sinkron otomatis belum aktif. Deploy Apps Script, lalu masukkan URL-nya ke js/apps-script-config.js.";
+ gasStatus("Belum dikonfigurasi. Isi URL deployment di js/apps-script-config.js.");
+ const pub=await Promise.race([DB.muatPublik(true),new Promise(r=>setTimeout(()=>r(null),8000))]);
+ const dariJson=!!pub&&!pub.akun&&Array.isArray(pub.materi)&&Array.isArray(pub.tugas)&&(pub.materi.length>0||pub.tugas.length>0||(pub.pengumuman||[]).length>0);
+ const sk=getSk(),tahan=!!sk&&(sk==="draf"||!(Date.parse(pub&&pub.updatedAt)>=Date.parse(sk)));
+ if(!dariJson)toast("data.json tidak terbaca. Memakai data tersimpan di browser ini.",1);
+ else if(!tahan){const d=DB.muat();d.matakuliah=Array.isArray(pub.matakuliah)?pub.matakuliah:[];d.materi=pub.materi;d.tugas=pub.tugas;d.pengumuman=Array.isArray(pub.pengumuman)?pub.pengumuman:[];DB.simpan(d);setSk("")}
+ else if(sk!=="draf")stJson("Sudah diekspor, tetapi data.json di hosting belum diperbarui · menampilkan data lokal");
+ if(getSk()==="draf")stJson(TXT_DRAF)
+}
+
+async function sinkronkan(d){
+ if(!DB.appsScriptAktif()){tandaiDraf();return false}
+ const token=gasKey();if(!token)throw new Error("Masukkan kunci sinkronisasi admin terlebih dahulu.");
+ const result=await DB.simpanPublik({matakuliah:daftarMatakuliah(d),materi:d.materi,tugas:d.tugas,pengumuman:d.pengumuman||[]},token);
+ setSk("");stJson("Tersinkron · "+new Date(result.updatedAt).toLocaleString("id-ID"));
+ gasStatus("Tersambung · perubahan tersimpan di Drive.");
+ $("#gas-bootstrap").hidden=true;cloudKosong=false;
+ return true
+}
+async function sinkronSetelahUbah(d,jenis){
+ try{
+  const ok=await sinkronkan(d);
+  if(ok)toast(jenis+" tersimpan dan tersinkron ke perangkat lain.")
+  else toast(jenis+" tersimpan di browser ini; untuk perangkat lain, ekspor data.json.",1)
+ }catch(error){
+  gasStatus(error.message);toast(jenis+" tersimpan lokal, tetapi sinkronisasi gagal: "+error.message,1)
+ }
+}
+$("#gas-save-key").addEventListener("click",async()=>{
+ const key=$("#gas-key").value.trim();
+ if(!key)return toast("Masukkan kunci sinkronisasi dari Apps Script.",1);
+ try{
+  await DB.verifikasiAdmin(key);
+  sessionStorage.setItem(GAS_KEY,key);
+  const hasilAkun=await DB.imporAkunCloud(DB.muat().akun,key);
+  akunCloud=hasilAkun.accounts;
+  DB.kosongkanAkunLokal(akunCloud);
+  $("#akun-cloud-hint").textContent=`Daftar akun cloud dimuat. ${hasilAkun.added} akun lama dari browser ini disinkronkan.`;
+  draw();
+  gasStatus("Kunci terverifikasi untuk tab ini. Data akan disinkronkan otomatis.");
+  toast("Kunci sinkronisasi terverifikasi.")
+ }catch(error){gasStatus(error.message);toast("Kunci sinkronisasi gagal: "+error.message,1)}
+});
+$("#gas-bootstrap").addEventListener("click",async()=>{
+ if(!confirm("Salin semua mata kuliah, tugas, materi, dan pengumuman lokal ke cloud? Data cloud yang ada akan diganti."))return;
+ try{await sinkronkan(DB.muat());toast("Data lokal berhasil disalin ke cloud.")}
+ catch(error){gasStatus(error.message);toast("Gagal menyalin data: "+error.message,1)}
+});
+
+/* Ekspor data.json: berkas lokal (IndexedDB) tidak ikut karena tidak bisa dibuka mahasiswa lain */
+function buatPayloadJson() {
+  const d = DB.muat();
+  const bersihItem = (x) => {
+    const { berkas, ...sisa } = x; // buang metadata blob IndexedDB lokal
+    return sisa;
+  };
+  return JSON.stringify({
+    version: 1,
+    updatedAt: new Date().toISOString(),
+    matakuliah: daftarMatakuliah(d),
+    materi: d.materi.map(bersihItem),
+    tugas: d.tugas.map(bersihItem),
+    pengumuman: d.pengumuman||[]
+  }, null, 2);
+}
+function selesaiEkspor(json){
+ const d=DB.muat(),lokal=[...d.materi,...d.tugas].filter(x=>x.berkas&&!x.driveId).length;
+ setSk(JSON.parse(json).updatedAt);
+ stJson(lokal?`Diekspor · ${lokal} item hanya punya berkas lokal tanpa link Drive (tidak bisa dibuka mahasiswa)`:"Siap diekspor ke data.json · perubahan sudah diekspor")}
+$("#btn-export-json").addEventListener("click",()=>{
+ const json=buatPayloadJson(),u=URL.createObjectURL(new Blob([json],{type:"application/json"})),a=document.createElement("a");
+ a.href=u;a.download="data.json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1500);
+ selesaiEkspor(json);toast("File data.json berhasil diunduh. Unggah/timpa ke repositori hosting Anda.")});
+$("#btn-copy-json").addEventListener("click",async()=>{
+ const json=buatPayloadJson();
+ try{await navigator.clipboard.writeText(json)}
+ catch(e){try{const t=document.createElement("textarea");t.value=json;t.style.cssText="position:fixed;opacity:0";document.body.appendChild(t);t.select();const ok=document.execCommand("copy");t.remove();if(!ok)throw 0}
+  catch(e2){return toast("Gagal menyalin ke clipboard. Gunakan tombol Export.",1)}}
+ selesaiEkspor(json);toast("Isi data.json disalin ke clipboard.")});
+
+function draw(){
+ const d=DB.muat();
+ ["akun","tugas","materi"].forEach(k=>$("#n-"+k).textContent=d[k].length);
+ $("#n-matakuliah").textContent=daftarMatakuliah(d).length;
+ const akun=akunAktif(d),mahasiswa=akun.filter(a=>a.role==="mahasiswa"||(!a.role||a.role==="peserta"));
+ $("#n-akun").textContent=akun.length;$("#n-pengumpulan").textContent=mahasiswa.length;
+ $("#dl-mk").innerHTML=daftarMatakuliah(d).map(x=>`<option value="${esc(x)}">`).join("");
+ const tbl=(h,rows)=>rows.length?`<table><thead><tr>${h.map(x=>`<th scope="col">${x}</th>`).join("")}<th scope="col"></th></tr></thead><tbody>${rows.join("")}</tbody></table>`:empty("Belum ada data.");
+ const del=(t,id)=>`<td><button class="btn d s" type="button" data-del="${t}" data-id="${esc(id)}">Hapus</button></td>`;
+ const aks=a=>`<td class="ak"><button class="btn g s" type="button" data-edit="${esc(a.id)}">Edit</button><button class="btn d s" type="button" data-del="akun" data-id="${esc(a.id)}">Hapus</button></td>`;
+ $("#l-akun").innerHTML=tbl(["Username","Nama","NIM / Kelas","Peran","Tugas selesai"],akun.map(a=>{const km=DB.kumpul(a.username),mhs=a.role==="mahasiswa"||a.role==="peserta",ok=d.tugas.filter(t=>stNow(km[t.id])!=="belum").length;
+  return `<tr><td><b>${esc(a.username)}</b></td><td>${esc(a.nama)}<small>${esc(a.email||a.prodi||"")}</small></td><td>${esc(a.nim||"-")}<small>${esc(a.kelas||"")}</small></td><td><span class="tag">${esc(a.role)}</span></td><td>${mhs?`<span class="pg">${ok} / ${d.tugas.length}</span>`:"-"}</td>${aks(a)}</tr>`}));
+ drawMatakuliah(d);drawTugas(d);drawMateri(d);drawPengumuman(d);
+ drawPengumpulan(d);
+}
+
+const isMhs=a=>a.role==="mahasiswa"||!a.role||a.role==="peserta";
+const sclSet=(el,html)=>{const y=el.scrollTop;el.innerHTML=html;el.scrollTop=y};
+const urut=(a,b)=>String(a||"").localeCompare(String(b||""),"id",{numeric:true});
+const cocok=(q,arr)=>!q||arr.join(" ").toLowerCase().includes(q);
+function isiOpsi(sel,semua,list){const v=sel.value;sel.innerHTML=`<option value="">${semua}</option>`+list.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join("");sel.value=list.includes(v)?v:""}
+const daftarMatakuliah=d=>[...new Set([...(Array.isArray(d.matakuliah)?d.matakuliah:[]),...d.tugas.map(x=>x.mk),...d.materi.map(x=>x.mk)].map(x=>String(x||"").trim()).filter(Boolean))].sort(urut);
+const daftarMk=l=>[...new Set(l.map(x=>x.mk).filter(Boolean))].sort(urut);
+const bk=b=>b?`<span>Berkas: ${esc(b.nama)} (${ukr(b.kb)})</span>`:"";
+const gdt=x=>x.driveId?`<span class="tag">GDrive · ${esc(String(x.tipe||"pdf").toUpperCase())}</span>`:"<span></span>";
+const hps=(t,id)=>`<button class="btn d s" type="button" data-del="${t}" data-id="${esc(id)}">Hapus</button>`;
+const STT={aktif:"Aktif",belum:"Belum dimulai",berakhir:"Berakhir"};
+const statusTugas=t=>{const n=Date.now();return new Date(t.mulai).getTime()>n?"belum":new Date(t.deadline).getTime()<n?"berakhir":"aktif"};
+const dlMs=t=>new Date(t.deadline).getTime()||0;
+const urutDeadline=(x,y)=>{const n=Date.now(),ax=dlMs(x)>=n,ay=dlMs(y)>=n;return ax!==ay?(ax?-1:1):(ax?dlMs(x)-dlMs(y):dlMs(y)-dlMs(x))};
+
+function drawMatakuliah(d){
+ const names=daftarMatakuliah(d);
+ $("#c-matakuliah").textContent=names.length+" mata kuliah";
+ $("#l-matakuliah").innerHTML=names.length?`<table><thead><tr><th scope="col">Nama mata kuliah</th><th scope="col">Aksi</th></tr></thead><tbody>${names.map(name=>`<tr><td>${esc(name)}</td><td><button class="btn d s" type="button" data-del="matakuliah" data-id="${esc(name)}" aria-label="Hapus mata kuliah ${esc(name)}">Hapus</button></td></tr>`).join("")}</tbody></table>`:empty("Belum ada mata kuliah.");
+}
+
+function drawTugas(d){
+ isiOpsi($("#mk-tugas"),"Semua mata kuliah",daftarMk(d.tugas));
+ const q=$("#q-tugas").value.trim().toLowerCase(),mk=$("#mk-tugas").value,st=$("#st-tugas").value,so=$("#so-tugas").value;
+ const a=d.tugas.filter(t=>(!mk||t.mk===mk)&&(!st||statusTugas(t)===st)&&cocok(q,[t.judul,t.mk,t.ket]));
+ a.sort(so==="judul"?(x,y)=>urut(x.judul,y.judul):so==="baru"?(x,y)=>(y.dibuat||0)-(x.dibuat||0):urutDeadline);
+ $("#c-tugas").textContent=a.length===d.tugas.length?d.tugas.length+" tugas":a.length+" dari "+d.tugas.length+" tugas";
+ sclSet($("#l-tugas"),a.length?a.map(t=>{const s=statusTugas(t);
+  return `<article class="it"><div class="it-h"><div class="it-t"><b>${esc(t.judul)}</b><small>${esc(t.mk)}</small></div><span class="stt ${s}">${STT[s]}</span></div>${t.ket?`<p class="it-k">${esc(cut(t.ket,160))}</p>`:""}<div class="it-m"><span>Mulai ${fmt(t.mulai)}</span><span>Deadline ${fmt(t.deadline)}</span>${bk(t.berkas)}</div><div class="it-f">${gdt(t)}${hps("tugas",t.id)}</div></article>`}).join(""):empty(d.tugas.length?"Tidak ada tugas yang cocok dengan filter.":"Belum ada data."));
+}
+function drawMateri(d){
+ isiOpsi($("#mk-materi"),"Semua mata kuliah",daftarMk(d.materi));
+ const q=$("#q-materi").value.trim().toLowerCase(),mk=$("#mk-materi").value,so=$("#so-materi").value;
+ const tm=m=>new Date(m.tgl).getTime()||m.dibuat||0;
+ const a=d.materi.filter(m=>(!mk||m.mk===mk)&&cocok(q,[m.judul,m.mk,m.ket]));
+ a.sort(so==="judul"?(x,y)=>urut(x.judul,y.judul):so==="lama"?(x,y)=>tm(x)-tm(y):(x,y)=>tm(y)-tm(x));
+ $("#c-materi").textContent=a.length===d.materi.length?d.materi.length+" materi":a.length+" dari "+d.materi.length+" materi";
+ sclSet($("#l-materi"),a.length?a.map(m=>
+  `<article class="it"><div class="it-h"><div class="it-t"><b>${esc(m.judul)}</b><small>${esc(m.mk)}</small></div></div>${m.ket?`<p class="it-k">${esc(cut(m.ket,160))}</p>`:""}<div class="it-m"><span>Diunggah ${fmt(m.tgl)}</span>${bk(m.berkas)}</div><div class="it-f">${gdt(m)}${hps("materi",m.id)}</div></article>`).join(""):empty(d.materi.length?"Tidak ada materi yang cocok dengan filter.":"Belum ada data."));
+}
+
+function drawPengumuman(d){
+ const items=(Array.isArray(d.pengumuman)?d.pengumuman:[]).slice().sort((a,b)=>(Date.parse(b.tgl)||0)-(Date.parse(a.tgl)||0));
+ $("#n-pengumuman").textContent=items.length;
+ $("#c-pengumuman").textContent=items.length+" pengumuman";
+ $("#l-pengumuman").innerHTML=items.length?items.map(a=>`<article class="it"><div class="it-h"><div class="it-t"><b>${esc(a.judul)}</b><small>${fmt(a.tgl)}</small></div></div><p class="it-k">${esc(a.isi)}</p><div class="it-f"><span></span><button class="btn d s" type="button" data-del="pengumuman" data-id="${esc(a.id)}">Hapus</button></div></article>`).join(""):empty("Belum ada pengumuman.");
+}
+
+/* Pemantauan: ringkasan, filter, dan kelompok yang bisa dibuka-tutup */
+const P={limit:20,open:new Set()};
+function drawPengumpulan(d){
+ const q=$("#q-pengumpulan").value.trim().toLowerCase(),status=$("#f-status-pengumpulan").value,view=$("#v-pengumpulan").value;
+ const mhsAll=akunAktif(d).filter(isMhs);
+ isiOpsi($("#mk-pengumpulan"),"Semua mata kuliah",daftarMk(d.tugas));
+ isiOpsi($("#kelas-pengumpulan"),"Semua kelas",[...new Set(mhsAll.map(a=>a.kelas||"").filter(Boolean))].sort(urut));
+ const mkF=$("#mk-pengumpulan").value,kF=$("#kelas-pengumpulan").value;
+ const so=$("#so-pengumpulan"),sv=so.value,lab=view==="tugas"?["Deadline terdekat","Judul tugas A–Z"]:["Nama A–Z","NIM"];
+ so.innerHTML=`<option value="">${lab[0]}</option><option value="belum">Paling banyak belum dikumpulkan</option><option value="az">${lab[1]}</option>`;so.value=sv;
+ const rec=[];
+ mhsAll.forEach(a=>{if(kF&&(a.kelas||"")!==kF)return;const km=DB.kumpul(a.username);
+  d.tugas.forEach(t=>{if(mkF&&t.mk!==mkF)return;const k=km[t.id],kirim=k&&k.kirim;
+   if(!cocok(q,[a.nama,a.nim,a.username,t.judul,t.mk,kirim&&kirim.nama]))return;
+   rec.push({a,t,kirim,st:stNow(k)})})});
+ const hit={belum:0,tepat:0,terlambat:0};rec.forEach(r=>hit[r.st]++);
+ const chip=(v,n,l,c)=>`<button type="button" class="chip ${c}" data-st="${v}" aria-pressed="${status===v}"><b>${n}</b><span>${l}</span></button>`;
+ $("#s-pengumpulan").innerHTML=chip("",rec.length,"Semua entri","")+chip("belum",hit.belum,"Belum dikumpulkan","")+chip("tepat",hit.tepat,"Tepat waktu","ok")+chip("terlambat",hit.terlambat,"Terlambat","bad");
+ const vis=status?rec.filter(r=>r.st===status):rec;
+ const G=new Map();
+ rec.forEach(r=>{const id=view==="tugas"?r.t.id:r.a.id;let g=G.get(id);if(!g){g={id,a:r.a,t:r.t,c:{belum:0,tepat:0,terlambat:0},rows:[]};G.set(id,g)}g.c[r.st]++});
+ vis.forEach(r=>G.get(view==="tugas"?r.t.id:r.a.id).rows.push(r));
+ let gs=[...G.values()].filter(g=>g.rows.length);
+ const nama=g=>view==="tugas"?g.t.judul:(g.a.nama||g.a.username||g.a.nim||"Mahasiswa tanpa nama");
+ gs.sort(so.value==="belum"?(x,y)=>y.c.belum-x.c.belum||urut(nama(x),nama(y)):so.value==="az"?(x,y)=>urut(view==="tugas"?x.t.judul:x.a.nim,view==="tugas"?y.t.judul:y.a.nim):view==="tugas"?(x,y)=>urutDeadline(x.t,y.t):(x,y)=>urut(nama(x),nama(y)));
+ const total=gs.length,tampil=gs.slice(0,P.limit),n=Date.now();
+ const auto=(q||status)&&total<=3;
+ const row=r=>{const k=r.kirim,tautan=k&&k.driveUrl?` <a class="lk" href="${esc(k.driveUrl)}" target="_blank" rel="noopener">Buka berkas</a>`:"";
+  const berkas=k?`${k.nama?esc(k.nama):"Berkas tanpa nama"}${k.kb?` · ${k.kb} KB`:""}${tautan}`:"";
+  const kiri=view==="tugas"?`<b>${esc(r.a.nama||r.a.username||r.a.nim||"Mahasiswa tanpa nama")}</b><small>${esc(r.a.nim||"-")} · ${esc(r.a.kelas||"-")}</small>`:`<b>${esc(r.t.judul)}</b><small>${esc(r.t.mk)} · deadline ${fmt(r.t.deadline)}</small>`;
+  return `<div class="rw"><div class="rw-a">${kiri}</div><div class="rw-status"><span class="status-badge ${r.st}">${esc(STL[r.st])}</span></div><div class="rw-meta">${k&&k.tgl?fmt(k.tgl):"-"}${berkas?`<small>${berkas}</small>`:""}</div></div>`};
+ const grp=g=>{const tt=g.c.belum+g.c.tepat+g.c.terlambat,sel=g.c.tepat+g.c.terlambat,pc=v=>tt?(v/tt*100).toFixed(1):0,key=view+":"+g.id,
+  judul=view==="tugas"?`<b>${esc(g.t.judul)}</b><small>${esc(g.t.mk)} · deadline ${fmt(g.t.deadline)}${g.c.belum&&dlMs(g.t)<n?'<span class="late">Deadline lewat</span>':""}</small>`:`<b>${esc(nama(g))}</b><small>${esc(g.a.nim||"-")} · ${esc(g.a.kelas||"-")}</small>`;
+  return `<details class="grp" data-key="${esc(key)}"${P.open.has(key)||auto?" open":""}><summary><div class="g-t">${judul}</div><div class="g-p"><div class="pb" title="${g.c.tepat} tepat · ${g.c.terlambat} terlambat · ${g.c.belum} belum"><i class="ok" style="width:${pc(g.c.tepat)}%"></i><i class="bad" style="width:${pc(g.c.terlambat)}%"></i></div><small>${sel}/${tt} terkumpul${g.c.belum?` · ${g.c.belum} belum`:""}${g.c.terlambat?` · ${g.c.terlambat} terlambat`:""}</small></div><span class="chev" aria-hidden="true"></span></summary><div class="g-b">${g.rows.map(row).join("")}</div></details>`};
+ const sisa=total-tampil.length;
+ $("#i-pengumpulan").textContent=total?`Menampilkan ${tampil.length} dari ${total} ${view==="tugas"?"tugas":"mahasiswa"} · ${vis.length} entri`:"";
+ sclSet($("#l-pengumpulan"),total?tampil.map(grp).join("")+(sisa?`<button class="btn g s more" type="button" id="p-more">Tampilkan ${Math.min(20,sisa)} lagi (${sisa} tersisa)</button>`:""):empty(mhsAll.length&&d.tugas.length?"Tidak ada pengumpulan yang cocok dengan filter.":"Belum ada mahasiswa atau tugas."));
+ P.keys=tampil.map(g=>view+":"+g.id);
+}
+
+/* Tab */
+document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{
+ document.querySelectorAll(".tab").forEach(x=>x.setAttribute("aria-selected",String(x===b)));
+ document.querySelectorAll("[data-p]").forEach(p=>p.hidden=p.dataset.p!==b.dataset.tab)}));
+const tiap=(ids,fn)=>ids.forEach(i=>{const e=$("#"+i);e.addEventListener(e.type==="search"?"input":"change",fn)});
+tiap(["q-tugas","mk-tugas","st-tugas","so-tugas"],()=>drawTugas(DB.muat()));
+tiap(["q-materi","mk-materi","so-materi"],()=>drawMateri(DB.muat()));
+tiap(["q-pengumpulan","v-pengumpulan","mk-pengumpulan","kelas-pengumpulan","f-status-pengumpulan","so-pengumpulan"],()=>{P.limit=20;$("#l-pengumpulan").scrollTop=0;drawPengumpulan(DB.muat())});
+$("#s-pengumpulan").addEventListener("click",e=>{const b=e.target.closest("[data-st]");if(!b)return;const sel=$("#f-status-pengumpulan");sel.value=sel.value===b.dataset.st?"":b.dataset.st;P.limit=20;drawPengumpulan(DB.muat())});
+$("#l-pengumpulan").addEventListener("toggle",e=>{const k=e.target.dataset&&e.target.dataset.key;if(k)e.target.open?P.open.add(k):P.open.delete(k)},true);
+$("#l-pengumpulan").addEventListener("click",e=>{if(e.target.closest("#p-more")){P.limit+=20;drawPengumpulan(DB.muat())}});
+$("#p-buka").addEventListener("click",()=>{(P.keys||[]).forEach(k=>P.open.add(k));drawPengumpulan(DB.muat())});
+$("#p-tutup").addEventListener("click",()=>{P.open.clear();drawPengumpulan(DB.muat())});
+
+const val=(f,n)=>f.elements[n].value.trim();
+
+$("#f-akun").addEventListener("submit",async e=>{e.preventDefault();
+ const f=e.target,d=DB.muat(),u=val(f,"username"),p=f.elements.pw.value;
+ if(!/^[\w.-]{3,30}$/.test(u))return toast("Username 3–30 karakter: huruf, angka, titik, strip, atau garis bawah.",1);
+ if(akunAktif(d).some(a=>a.username.toLowerCase()===u.toLowerCase()))return toast("Username sudah dipakai.",1);
+ if(p.length<6)return toast("Password minimal 6 karakter.",1);
+ const role=f.elements.role.value,account={username:u,nama:val(f,"nama"),nim:val(f,"nim"),
+  prodi:val(f,"prodi")||(role==="admin"?"":"Pendidikan Teknologi Informasi"),kelas:val(f,"kelas"),angkatan:val(f,"angkatan"),email:val(f,"email"),role};
+ if(DB.appsScriptAktif()){
+  if(!gasKey()||!akunCloud)return toast("Gunakan kunci sinkronisasi untuk memuat akun cloud terlebih dahulu.",1);
+  try{const saved=await DB.buatAkunCloud(account,p,gasKey());akunCloud.push(saved);f.reset();draw();toast("Akun "+u+" ditambahkan ke cloud.")}
+  catch(error){toast("Gagal menambahkan akun: "+error.message,1)}
+  return;
+ }
+ const salt=DB.uid();d.akun.push({id:DB.uid(),...account,salt,pw:await DB.hash(p,salt)});
+ DB.simpan(d);f.reset();draw();toast("Akun "+u+" ditambahkan.")});
+
+$("#f-matakuliah").addEventListener("submit",async e=>{e.preventDefault();
+ if(DB.appsScriptAktif()&&!gasKey())return toast("Masukkan dan gunakan kunci sinkronisasi admin terlebih dahulu.",1);
+ const f=e.target,nama=val(f,"nama"),d=DB.muat();
+ if(!nama||nama.length>120)return toast("Nama mata kuliah harus 1–120 karakter.",1);
+ if(daftarMatakuliah(d).some(x=>x.toLowerCase()===nama.toLowerCase()))return toast("Mata kuliah sudah terdaftar.",1);
+ d.matakuliah=[...daftarMatakuliah(d),nama];
+ DB.simpan(d);f.reset();draw();await sinkronSetelahUbah(d,"Mata kuliah")});
+
+$("#f-tugas").addEventListener("submit",async e=>{e.preventDefault();
+ if(DB.appsScriptAktif()&&!gasKey())return toast("Masukkan dan gunakan kunci sinkronisasi admin terlebih dahulu.",1);
+ const f=e.target,mulai=val(f,"mulai")||DB.loc(Date.now()),dl=val(f,"deadline");
+ if(new Date(dl)<=new Date(mulai))return toast("Deadline harus setelah tanggal mulai.",1);
+ const du=val(f,"driveUrl"),di=ekstrakDriveId(du);
+ if(du&&!di)return toast("Link Google Drive tidak valid. Tempel link satu file (bukan folder)",1);
+ const r=await ambil(f);if(r.err)return toast(r.err,1);
+ let link={driveUrl:du,driveId:di};
+ const file=f.elements.file.files[0];
+ if(file&&!du&&DB.appsScriptAktif()){
+  try{const up=await DB.unggahPublik(file,gasKey());link={driveUrl:up.url,driveId:up.id}}
+  catch(error){if(r.b)await DB.hapusBerkas(r.b.id).catch(()=>{});return toast("Lampiran gagal diunggah ke Drive: "+error.message,1)}
+ }
+ const d=DB.muat();
+ d.tugas.push({id:DB.uid(),judul:val(f,"judul"),mk:val(f,"mk"),ket:val(f,"ket"),tipe:f.elements.tipe.value,...link,mulai,deadline:dl,berkas:r.b,dibuat:Date.now()});
+ DB.simpan(d);f.reset();segarDrive();draw();await sinkronSetelahUbah(d,"Tugas")});
+
+$("#f-materi").addEventListener("submit",async e=>{e.preventDefault();
+ if(DB.appsScriptAktif()&&!gasKey())return toast("Masukkan dan gunakan kunci sinkronisasi admin terlebih dahulu.",1);
+ const f=e.target,du=val(f,"driveUrl"),di=ekstrakDriveId(du);
+ if(du&&!di)return toast("Link Google Drive tidak valid. Tempel link satu file (bukan folder)",1);
+ const r=await ambil(f),kb=Math.max(1,parseInt(val(f,"kb"),10)||500);if(r.err)return toast(r.err,1);
+ let link={driveUrl:du,driveId:di};
+ const file=f.elements.file.files[0];
+ if(file&&!du&&DB.appsScriptAktif()){
+  try{const up=await DB.unggahPublik(file,gasKey());link={driveUrl:up.url,driveId:up.id}}
+  catch(error){if(r.b)await DB.hapusBerkas(r.b.id).catch(()=>{});return toast("Berkas gagal diunggah ke Drive: "+error.message,1)}
+ }
+ const d=DB.muat();
+ d.materi.push({id:DB.uid(),judul:val(f,"judul"),mk:val(f,"mk"),ket:val(f,"ket"),tipe:f.elements.tipe.value,...link,kb:r.b?r.b.kb:kb,berkas:r.b,tgl:DB.loc(Date.now()),dibuat:Date.now()});
+ DB.simpan(d);f.reset();segarDrive();draw();await sinkronSetelahUbah(d,"Materi")});
+
+$("#f-pengumuman").addEventListener("submit",async e=>{e.preventDefault();
+ if(DB.appsScriptAktif()&&!gasKey())return toast("Masukkan dan gunakan kunci sinkronisasi admin terlebih dahulu.",1);
+ const f=e.target,judul=val(f,"judul"),isi=val(f,"isi");
+ if(!judul||judul.length>120)return toast("Judul pengumuman harus 1–120 karakter.",1);
+ if(!isi||isi.length>2000)return toast("Isi pengumuman harus 1–2.000 karakter.",1);
+ const d=DB.muat(),tgl=Date.now();
+ d.pengumuman=Array.isArray(d.pengumuman)?d.pengumuman:[];
+ d.pengumuman.unshift({id:DB.uid(),judul,isi,tgl:new Date(tgl).toISOString(),dibuat:tgl});
+ DB.simpan(d);f.reset();draw();await sinkronSetelahUbah(d,"Pengumuman")});
+
+/* Edit akun: nama, email, sandi, data diri, dan status pengumpulan tiap tugas */
+const dlg=$("#dlg"),fe=$("#f-edit");let editId=null;
+function bukaEdit(id){
+ const d=DB.muat(),a=akunAktif(d).find(x=>x.id===id);if(!a)return;editId=id;
+ $("#e-judul").textContent="Edit akun · "+a.username;
+ [["username",a.username],["nama",a.nama],["email",a.email],["nim",a.nim],["kelas",a.kelas],["prodi",a.prodi],["angkatan",a.angkatan]].forEach(([n,v])=>fe.elements[n].value=v||"");
+ fe.elements.pw.value="";
+ const mhs=a.role==="mahasiswa"||a.role==="peserta";$("#e-tugas").hidden=!mhs;
+ if(mhs){const km=DB.kumpul(a.username),n=Date.now();
+  $("#e-list").innerHTML=d.tugas.length?d.tugas.map(t=>{const st=stNow(km[t.id]),blmLewat=new Date(t.deadline).getTime()>n;
+   return `<div class="et"><div><b>${esc(t.judul)}</b><small>${esc(t.mk)} · deadline ${fmt(t.deadline)}</small></div><select data-t="${esc(t.id)}" data-awal="${st}" aria-label="Status: ${esc(t.judul)}">${["belum","tepat","terlambat"].map(v=>`<option value="${v}"${v===st?" selected":""}${v==="terlambat"&&blmLewat&&st!=="terlambat"?" disabled":""}>${STL[v]}</option>`).join("")}</select></div>`}).join(""):empty("Belum ada tugas.")}
+ dlg.showModal();$("#e-nama").focus()}
+$("#e-list").addEventListener("change",e=>{const s=e.target.closest("select");if(s)s.closest(".et").classList.toggle("chg",s.value!==s.dataset.awal)});
+const semuaStatus=fn=>$("#e-list").querySelectorAll("select").forEach(s=>{const v=fn(s.value);if(v!==s.value){s.value=v;s.dispatchEvent(new Event("change",{bubbles:true}))}});
+$("#e-semua").addEventListener("click",()=>semuaStatus(v=>v==="belum"?"tepat":v));
+$("#e-nol").addEventListener("click",()=>semuaStatus(()=>"belum"));
+$("#e-x").addEventListener("click",()=>dlg.close());$("#e-batal").addEventListener("click",()=>dlg.close());
+dlg.addEventListener("click",e=>{if(e.target===dlg)dlg.close()});
+/* Tulis status baru satu tugas ke catatan pengumpulan mahasiswa (km) */
+function setStatus(km,t,st){
+ if(stNow(km[t.id])===st)return;
+ if(st==="belum"){delete km[t.id];return}
+ const n=Date.now(),m=new Date(t.mulai).getTime(),dl=new Date(t.deadline).getTime(),e=Math.min(n,dl),
+  w=st==="tepat"?(m<e?m+.6*(e-m):e):Math.min(n,dl+2*36e5),
+  lama=km[t.id]&&km[t.id].kirim;
+ km[t.id]={kirim:lama||{tgl:w,nama:"Ditandai selesai oleh admin",kb:0,admin:true},riw:[{tgl:w,st}]};
+ if(lama)km[t.id].kirim={...lama,tgl:w}}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-edit]");if(b)bukaEdit(b.dataset.edit)});
+fe.addEventListener("submit",async e=>{e.preventDefault();
+ const nama=val(fe,"nama"),mail=val(fe,"email"),pw=fe.elements.pw.value;
+ if(!nama)return toast("Nama tidak boleh kosong.",1);
+ if(mail&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail))return toast("Format email tidak valid.",1);
+ if(pw&&pw.length<6)return toast("Sandi baru minimal 6 karakter.",1);
+ const d=DB.muat(),a=akunAktif(d).find(x=>x.id===editId);if(!a){dlg.close();return toast("Akun tidak ditemukan.",1)}
+ if(DB.appsScriptAktif()){
+  if(!gasKey()||!akunCloud)return toast("Gunakan kunci sinkronisasi untuk memuat akun cloud terlebih dahulu.",1);
+  const changes={id:a.id,nama,email:mail,nim:val(fe,"nim"),kelas:val(fe,"kelas"),prodi:val(fe,"prodi"),angkatan:val(fe,"angkatan")};
+  try{
+   const saved=await DB.ubahAkunCloud(changes,pw,gasKey());
+   akunCloud=akunCloud.map(x=>x.id===saved.id?saved:x);
+   if(a.role==="mahasiswa"||a.role==="peserta"){
+    const km=DB.kumpul(a.username),dipilih={},updates=[];
+    $("#e-list").querySelectorAll("select").forEach(s=>{
+     dipilih[s.dataset.t]=s.value;
+     if(s.value!==s.dataset.awal)updates.push({taskId:s.dataset.t,status:s.value})
+    });
+    d.tugas.forEach(t=>{if(dipilih[t.id])setStatus(km,t,dipilih[t.id])});
+    if(updates.length){
+     try{
+      const result=await DB.updateSubmissionStatusesCloud(a.username,updates,gasKey());
+      Object.keys(result.updated).forEach(id=>result.updated[id]?km[id]=result.updated[id]:delete km[id]);
+      DB.setKumpul(a.username,km)
+     }catch(error){
+      dlg.close();draw();toast("Akun "+a.username+" diperbarui, tetapi status pengumpulan gagal disinkronkan: "+error.message,1);return
+     }
+    }
+   }
+   dlg.close();draw();toast("Akun "+a.username+" diperbarui di cloud"+(pw?" (sandi diganti).":"."));return;
+  }catch(error){toast("Gagal menyimpan akun: "+error.message,1);return}
+ }
+ const salt=pw?DB.uid():null,h=pw?await DB.hash(pw,salt):null;
+ Object.assign(a,{nama,email:mail,nim:val(fe,"nim"),kelas:val(fe,"kelas"),prodi:val(fe,"prodi"),angkatan:val(fe,"angkatan")});
+ if(pw){a.salt=salt;a.pw=h}
+ DB.simpan(d);
+ if(a.role==="mahasiswa"||a.role==="peserta"){const km=DB.kumpul(a.username),dipilih={};
+  $("#e-list").querySelectorAll("select").forEach(s=>dipilih[s.dataset.t]=s.value);
+  d.tugas.forEach(t=>{if(dipilih[t.id])setStatus(km,t,dipilih[t.id])});
+  DB.setKumpul(a.username,km)}
+ dlg.close();draw();toast("Akun "+a.username+" diperbarui"+(pw?" (sandi diganti).":"."))});
+
+/* Hapus */
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-del]");if(!b)return;
+ const t=b.dataset.del,id=b.dataset.id,d=DB.muat(),list=t==="akun"?akunAktif(d):t==="matakuliah"?daftarMatakuliah(d).map(n=>({id:n,nama:n})):d[t],x=list.find(y=>y.id===id);if(!x)return;
+ if(t==="akun"){
+  if(x.username===ses.username)return toast("Akun yang sedang dipakai tidak bisa dihapus.",1);
+  const daftarAdmin=DB.appsScriptAktif()?(akunCloud||[]):d.akun;
+  if(x.role==="admin"&&daftarAdmin.filter(a=>a.role==="admin").length<2)return toast("Minimal harus ada satu akun admin.",1)}
+ if(t==="matakuliah"&&[...d.tugas,...d.materi].some(item=>item.mk===x.nama))return toast("Mata kuliah masih dipakai tugas atau materi. Hapus item terkait terlebih dahulu.",1);
+ if(!confirm(`Hapus "${x.username||x.nama||x.judul}"?`))return;
+ if(t==="akun"&&DB.appsScriptAktif()){
+  if(!gasKey()||!akunCloud)return toast("Gunakan kunci sinkronisasi untuk memuat akun cloud terlebih dahulu.",1);
+  try{await DB.hapusAkunCloud(id,gasKey());akunCloud=akunCloud.filter(y=>y.id!==id);draw();toast("Akun "+x.username+" dihapus dari cloud.")}
+  catch(error){toast("Gagal menghapus akun: "+error.message,1)}
+  return;
+ }
+ if(t==="matakuliah")d.matakuliah=daftarMatakuliah(d).filter(name=>name!==id);
+ else d[t]=d[t].filter(y=>y.id!==id);
+ DB.simpan(d);
+ if(x.berkas)DB.hapusBerkas(x.berkas.id).catch(()=>{});
+ if(t==="akun")try{localStorage.removeItem("situasi.profil."+x.username)}catch(_){}
+ draw();if(t!=="akun")await sinkronSetelahUbah(d,t==="tugas"?"Tugas":t==="materi"?"Materi":t==="pengumuman"?"Pengumuman":"Mata kuliah");else toast("Data dihapus.")});
+
+$("#reset").addEventListener("click",async()=>{
+ if(DB.appsScriptAktif()&&!gasKey())return toast("Gunakan kunci sinkronisasi admin sebelum mengganti isi cloud.",1);
+ if(!confirm("Ganti SELURUH mata kuliah, tugas, dan materi lokal/cloud dengan contoh PTI Januari 2026–Januari 2027? Akun dan riwayat pengumpulan tidak dihapus."))return;
+ const d=DB.muat(),samples=DB.contohPTI();
+ d.matakuliah=samples.matakuliah;d.materi=samples.materi;d.tugas=samples.tugas;
+ DB.simpan(d);draw();await sinkronSetelahUbah(d,"Contoh PTI")
+});
+$("#out").addEventListener("click",()=>{DB.keluar();location.replace("index.html")});
+["#t-drive","#m-drive"].forEach(i=>$(i).addEventListener("input",segarDrive));
+segarDrive();draw();
+if(DB.appsScriptAktif()){
+ setInterval(async()=>{
+  try{
+   await DB.muatPublik(true);
+   if(gasKey()&&akunCloud!==null)akunCloud=await DB.daftarAkunCloud(gasKey());
+   draw()
+  }catch(error){console.error("Gagal memperbarui data cloud.",error)}
+ },30000);
+}
+})();
+</script>
+</body>
+</html>

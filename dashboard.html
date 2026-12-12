@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard | SiTUASI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Montserrat:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/sambutan.css">
+<link rel="stylesheet" href="css/kaca.css">
+<link rel="stylesheet" href="css/latar.css">
+<link rel="stylesheet" href="css/mobile.css">
+<script src="js/tema-awal.js"></script>
+<script src="js/apps-script-config.js"></script>
+<script src="js/db.js"></script>
+<script>/* Splash: dipasang sebelum render pertama (tidak bila belum login). Tema gelap dibaca dari data-theme atau localStorage. Pengaman 6,5 dtk. */
+(function(d){if(d.hidden)return;try{if(d.dataset.theme==="dark"||localStorage.getItem("situasi.tema")==="dark")d.classList.add("splash-gelap")}catch(e){}d.classList.add("splash-aktif");setTimeout(function(){d.classList.remove("splash-aktif")},6500)})(document.documentElement)</script>
+<link rel="preload" as="image" href="assets/logo-ubhi-lambang.jpg">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800&family=Inter:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/splash.css">
+<noscript><style>.splash{display:none!important}</style></noscript>
+</head>
+<body>
+<div id="latar" data-halaman="dashboard"></div>
+<script src="js/latar.js"></script>
+<script src="js/splash.js"></script>
+<script>SiTUASISplash.mulai({halaman:"dashboard",siap:function(){return window.SiTUASIDataSiap},fokus:"#main"})</script>
+<a class="skip" href="#main">Lewati ke konten</a>
+<div class="wrap">
+<header>
+ <a class="brand mont" href="#/dashboard" aria-label="SiTUASI"><span class="chipw"><img src="assets/logo-ubhi-lambang.jpg" alt="Lambang Universitas Bhinneka PGRI"></span>SiTUASI</a>
+ <nav aria-label="Menu utama"><i class="pill"></i></nav>
+ <div class="rt">
+  <button class="sw" id="bt" role="switch" aria-checked="false" aria-label="Mode gelap" data-a="tema"><span class="k"></span><span class="ico su" data-ic="sun"></span><span class="ico mo" data-ic="moon"></span></button>
+  <button class="ib mt" id="bm" data-a="musik" aria-label="Buka pemutar musik" aria-haspopup="dialog" aria-expanded="false" hidden></button>
+  <button class="ib" id="bn" data-a="notif" aria-label="Notifikasi" aria-haspopup="true" aria-expanded="false"><span data-ic="bell" style="display:grid"></span><i class="dot" hidden></i></button>
+  <button class="ub" id="bu" data-a="user" aria-label="Menu pengguna" aria-haspopup="true" aria-expanded="false"><span class="av" id="av"></span><b id="nm" style="font-weight:600;font-size:13px"></b><span data-ic="chev" style="display:grid"></span></button>
+ </div>
+</header>
+<main id="main" tabindex="-1"></main>
+<footer><div class="ft"><span class="chipw w"><img src="assets/logo-ubhi-horizontal.png" alt="Universitas Bhinneka PGRI" height="28"></span><span class="mu">© 2026 LPTIK Universitas Bhinneka PGRI</span></div></footer>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="js/sambutan.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

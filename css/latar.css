@@ -1,0 +1,177 @@
+/* =============================================================================
+   css/latar.css — Latar animasi berulang SiTUASI (desktop saja)
+   Mode gelap = langit malam (nebula, bintang, bintang jatuh).
+   Mode cerah = pagi hari (lingkaran lembut, butiran naik, garis kilau).
+   Pergantian otomatis lewat html[data-theme]. Hanya transform dan opacity yang dianimasikan.
+   Semua warna, ukuran, durasi: variabel --lt- di :root ini. Jumlah partikel dan saklar: js/latar.js.
+   Tanpa media query layar kecil.
+   ============================================================================= */
+:root{
+  /* ----- Umum ----- */
+  --lt-ganti:600ms;                    /* durasi crossfade saat tema berganti */
+  --lt-kec:1;                          /* pengali kecepatan global: 0.6 = lebih lambat, 1.4 = lebih cepat (jangan 0) */
+  --lt-sudut:40deg;                    /* kemiringan bintang jatuh dan kilau */
+
+  /* ----- Mode gelap: warna ----- */
+  --lt-g-nebula1:rgba(58,120,188,.24);   /* dari --primary-strong mode gelap */
+  --lt-g-nebula2:rgba(27,59,99,.55);     /* dari #1B3B63 */
+  --lt-g-nebula3:rgba(91,155,224,.10);   /* dari --primary mode gelap */
+  --lt-g-bintang:#F1F4FA;
+  --lt-g-aksen:#FFA726;                  /* --accent mode gelap */
+  --lt-g-meteor:rgba(241,244,250,.85);
+
+  /* ----- Mode gelap: ukuran dan durasi ----- */
+  --lt-g-n1-uk:900px;--lt-g-n2-uk:1100px;--lt-g-n3-uk:500px;                       /* garis tengah nebula */
+  --lt-g-napas-min:.55;                                                            /* opacity terendah "napas" */
+  --lt-g-napas1:calc(7s / var(--lt-kec));--lt-g-napas2:calc(9s / var(--lt-kec));--lt-g-napas3:calc(11s / var(--lt-kec));
+  --lt-g-geser1:calc(38s / var(--lt-kec));--lt-g-geser2:calc(52s / var(--lt-kec));--lt-g-geser3:calc(31s / var(--lt-kec));
+  --lt-g-jarak1:40px;--lt-g-jarak2:50px;--lt-g-jarak3:30px;                        /* jarak geser nebula */
+  --lt-g-s-jauh:1px;--lt-g-s-tengah:1.5px;--lt-g-s-dekat:2px;--lt-g-glow:6px;      /* ukuran bintang */
+  --lt-g-pb-jauh:12px;--lt-g-pb-tengah:20px;--lt-g-pb-dekat:32px;                  /* jarak geser pembungkus bintang */
+  --lt-g-pbt-jauh:calc(90s / var(--lt-kec));--lt-g-pbt-tengah:calc(60s / var(--lt-kec));--lt-g-pbt-dekat:calc(40s / var(--lt-kec));
+  --lt-g-meteor-p:140px;--lt-g-meteor-t:1.5px;--lt-g-meteor-jarak:520px;           /* bintang jatuh */
+  /* Siklus bintang jatuh. Bila siklus diubah, hitung ulang persentase @keyframes lt-meteor-N (aktif 1,2 dtk / siklus). */
+  --lt-g-m1:calc(8s / var(--lt-kec));--lt-g-m2:calc(10s / var(--lt-kec));--lt-g-m3:calc(12s / var(--lt-kec));--lt-g-m4:calc(14s / var(--lt-kec));--lt-g-m5:calc(17s / var(--lt-kec));
+  --lt-g-m1-d:calc(1s / var(--lt-kec));--lt-g-m2-d:calc(3.5s / var(--lt-kec));--lt-g-m3-d:calc(6s / var(--lt-kec));--lt-g-m4-d:calc(8.5s / var(--lt-kec));--lt-g-m5-d:calc(11s / var(--lt-kec));
+
+  /* ----- Mode cerah: warna -----
+     Catatan kontras: --muted (#64708A) di atas --bg (#F2F4F8) hanya 4,51:1, jadi tidak ada ruang untuk menggelapkan
+     latar di bawah teks. Nilai alpha A dan C diturunkan dari rencana awal (A .07, C .06) agar kontras tetap >= 4,5:1.
+     Naikkan bila warna --muted nanti digelapkan. B (putih) hanya memutihkan sehingga aman. */
+  --lt-c-a:rgba(47,97,151,.002);
+  --lt-c-b:rgba(255,255,255,.80);
+  --lt-c-c:rgba(255,152,0,.003);
+  --lt-c-butir:rgba(47,97,151,.30);
+  --lt-c-butir-aksen:rgba(255,152,0,.40);
+  --lt-c-kilau:rgba(47,97,151,.35);
+
+  /* ----- Mode cerah: ukuran dan durasi ----- */
+  --lt-c-a-uk:640px;--lt-c-b-uk:720px;--lt-c-c-uk:360px;                           /* lingkaran lembut */
+  --lt-c-a-gx:56px;--lt-c-a-gy:40px;--lt-c-a-sk:1.06;--lt-c-a-dur:calc(40s / var(--lt-kec));
+  --lt-c-b-gx:-48px;--lt-c-b-gy:-36px;--lt-c-b-sk:1.05;--lt-c-b-dur:calc(55s / var(--lt-kec));
+  --lt-c-c-gx:-32px;--lt-c-c-gy:44px;--lt-c-c-sk:1;--lt-c-c-dur:calc(34s / var(--lt-kec));
+  --lt-c-naik:90px;                                                                /* jarak butiran naik */
+  --lt-c-kilau-p:160px;--lt-c-kilau-t:1.5px;--lt-c-kilau-jarak:520px;              /* garis kilau */
+  /* Siklus kilau. Bila diubah, hitung ulang persentase @keyframes lt-kilau-N (aktif 1,5 dtk / siklus). */
+  --lt-c-k1:calc(19s / var(--lt-kec));--lt-c-k2:calc(29s / var(--lt-kec));
+  --lt-c-k1-d:calc(5s / var(--lt-kec));--lt-c-k2-d:calc(14s / var(--lt-kec));
+}
+
+/* Halaman login: lingkaran mode cerah meniru .bg lama di login.css */
+#latar[data-halaman="login"]{--lt-c-a:rgba(220,230,245,.70);--lt-c-b:rgba(220,230,245,.70);--lt-c-c:rgba(220,230,245,.45)}
+
+/* ===== Layer utama: tidak menangkap klik/fokus, tidak menambah scroll, tidak mengecat warna dasar ===== */
+#latar{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;contain:strict}
+#latar .lt-gelap,#latar .lt-cerah,#latar .lt-pb{position:absolute;inset:0}
+#latar i{position:absolute;display:block}
+
+/* ===== Pergantian tema: murni CSS, crossfade opacity ===== */
+#latar .lt-gelap,#latar .lt-cerah{opacity:0;visibility:hidden;
+  transition:opacity var(--lt-ganti) ease,visibility 0s linear var(--lt-ganti)}   /* visibility ditunda sampai fade selesai */
+html[data-theme="dark"] #latar .lt-gelap,
+html:not([data-theme="dark"]) #latar .lt-cerah{opacity:1;visibility:visible;transition:opacity var(--lt-ganti) ease}
+/* Grup yang tersembunyi dan tab yang tidak terlihat: animasi dijeda (hanya satu tema memakai GPU) */
+html:not([data-theme="dark"]) #latar .lt-gelap *,
+html[data-theme="dark"] #latar .lt-cerah *,
+html.latar-jeda #latar *{animation-play-state:paused}
+/* will-change hanya pada pembungkus/elemen besar di grup yang aktif (maks. 6 elemen) */
+html[data-theme="dark"] #latar .lt-n{will-change:transform,opacity}
+html[data-theme="dark"] #latar .lt-pb,
+html:not([data-theme="dark"]) #latar .lt-lg{will-change:transform}
+
+/* =============================================================================
+   MODE GELAP: langit malam
+   ============================================================================= */
+/* 1) Nebula: lingkaran gradasi radial, tanpa blur. Napas (opacity) + geser pelan (transform) pada elemen yang sama */
+#latar .lt-n{width:var(--uk);height:var(--uk);margin:calc(var(--uk) / -2) 0 0 calc(var(--uk) / -2);
+  background:radial-gradient(circle closest-side,var(--wr),transparent 70%);
+  opacity:calc((var(--lt-g-napas-min) + 1) / 2);                       /* nilai tengah bila animasi mati */
+  animation:lt-napas var(--nap) ease-in-out infinite alternate,lt-geser-n var(--ger) ease-in-out infinite alternate}
+#latar .lt-n1{left:15%;top:55%;--uk:var(--lt-g-n1-uk);--wr:var(--lt-g-nebula1);--nap:var(--lt-g-napas1);--ger:var(--lt-g-geser1);--jr:var(--lt-g-jarak1);--ax:1;--ay:1}
+#latar .lt-n2{left:90%;top:100%;--uk:var(--lt-g-n2-uk);--wr:var(--lt-g-nebula2);--nap:var(--lt-g-napas2);--ger:var(--lt-g-geser2);--jr:var(--lt-g-jarak2);--ax:-1;--ay:-1}
+#latar .lt-n3{left:70%;top:20%;--uk:var(--lt-g-n3-uk);--wr:var(--lt-g-nebula3);--nap:var(--lt-g-napas3);--ger:var(--lt-g-geser3);--jr:var(--lt-g-jarak3);--ax:1;--ay:-1}
+@keyframes lt-napas{from{opacity:var(--lt-g-napas-min)}to{opacity:1}}
+@keyframes lt-geser-n{from{transform:translate(0,0)}
+  to{transform:translate(calc(var(--jr) * .7071 * var(--ax)),calc(var(--jr) * .7071 * var(--ay)))}}
+
+/* 2) Bintang: tiga kedalaman. Pembungkus bergeser pelan; tiap bintang berkedip dengan opacity.
+      Variabel per bintang dari js/latar.js: --x --y (persen), --o1 --o2 (opacity), --t (periode dtk), --d (delay negatif dtk) */
+#latar .lt-pb{animation:lt-geser-pb var(--pbt) ease-in-out infinite alternate}
+#latar .lt-jauh{--s:var(--lt-g-s-jauh);--pb:var(--lt-g-pb-jauh);--pbt:var(--lt-g-pbt-jauh)}
+#latar .lt-tengah{--s:var(--lt-g-s-tengah);--pb:var(--lt-g-pb-tengah);--pbt:var(--lt-g-pbt-tengah)}
+#latar .lt-dekat{--s:var(--lt-g-s-dekat);--pb:var(--lt-g-pb-dekat);--pbt:var(--lt-g-pbt-dekat)}
+@keyframes lt-geser-pb{from{transform:translate(0,0)}to{transform:translate(var(--pb),calc(var(--pb) * .5))}}
+#latar .lt-pb i{left:calc(var(--x) * 1%);top:calc(var(--y) * 1%);width:var(--s);height:var(--s);border-radius:50%;
+  background:var(--lt-g-bintang);
+  opacity:calc((var(--o1) + var(--o2)) / 2);                           /* nilai tengah bila animasi mati */
+  animation:lt-kedip calc(var(--t) * 1s / var(--lt-kec)) ease-in-out calc(var(--d) * 1s / var(--lt-kec)) infinite}
+#latar .lt-pb i.ak{background:var(--lt-g-aksen)}
+#latar .lt-dekat i{box-shadow:0 0 var(--lt-g-glow) var(--lt-g-bintang)}   /* glow statis, tidak dianimasikan */
+#latar .lt-dekat i.ak{box-shadow:0 0 var(--lt-g-glow) var(--lt-g-aksen)}
+@keyframes lt-kedip{0%,100%{opacity:var(--o1)}50%{opacity:var(--o2)}}
+
+/* 3) Bintang jatuh: garis tipis, kepala di kanan, meluncur ke kanan-bawah lalu hilang. Aktif ~1,2 dtk per siklus */
+#latar .lt-meteor{left:calc(var(--x) * 1%);top:calc(var(--y) * 1%);width:var(--lt-g-meteor-p);height:var(--lt-g-meteor-t);border-radius:2px;
+  background:linear-gradient(to right,transparent,var(--lt-g-meteor));
+  opacity:0;transform:rotate(var(--lt-sudut));
+  animation-timing-function:linear;animation-iteration-count:infinite}
+#latar .lt-m1{animation-name:lt-meteor-1;animation-duration:var(--lt-g-m1);animation-delay:var(--lt-g-m1-d)}
+#latar .lt-m2{animation-name:lt-meteor-2;animation-duration:var(--lt-g-m2);animation-delay:var(--lt-g-m2-d)}
+#latar .lt-m3{animation-name:lt-meteor-3;animation-duration:var(--lt-g-m3);animation-delay:var(--lt-g-m3-d)}
+#latar .lt-m4{animation-name:lt-meteor-4;animation-duration:var(--lt-g-m4);animation-delay:var(--lt-g-m4-d)}
+#latar .lt-m5{animation-name:lt-meteor-5;animation-duration:var(--lt-g-m5);animation-delay:var(--lt-g-m5-d)}
+/* aktif 1,2 dtk per siklus: 1,2 / 8 = 15% ; / 10 = 12% ; / 12 = 10% ; / 14 = 8,57% ; / 17 = 7,06% */
+@keyframes lt-meteor-1{0%{opacity:0;transform:rotate(var(--lt-sudut)) translateX(0)}1%{opacity:1}11.25%{opacity:1}
+  15.0%,100%{opacity:0;transform:rotate(var(--lt-sudut)) translateX(var(--lt-g-meteor-jarak))}}
+@keyframes lt-meteor-2{0%{opacity:0;transform:rotate(var(--lt-sudut)) translateX(0)}1%{opacity:1}9.0%{opacity:1}
+  12.0%,100%{opacity:0;transform:rotate(var(--lt-sudut)) translateX(var(--lt-g-meteor-jarak))}}
+@keyframes lt-meteor-3{0%{opacity:0;transform:rotate(var(--lt-sudut)) translateX(0)}1%{opacity:1}7.5%{opacity:1}
+  10.0%,100%{opacity:0;transform:rotate(var(--lt-sudut)) translateX(var(--lt-g-meteor-jarak))}}
+@keyframes lt-meteor-4{0%{opacity:0;transform:rotate(var(--lt-sudut)) translateX(0)}1%{opacity:1}6.43%{opacity:1}
+  8.57%,100%{opacity:0;transform:rotate(var(--lt-sudut)) translateX(var(--lt-g-meteor-jarak))}}
+@keyframes lt-meteor-5{0%{opacity:0;transform:rotate(var(--lt-sudut)) translateX(0)}1%{opacity:1}5.29%{opacity:1}
+  7.06%,100%{opacity:0;transform:rotate(var(--lt-sudut)) translateX(var(--lt-g-meteor-jarak))}}
+
+/* =============================================================================
+   MODE CERAH: pagi hari
+   ============================================================================= */
+/* 1) Lingkaran lembut solid (padanan nebula). Geser + membesar sedikit, satu arah, alternate */
+#latar .lt-lg{width:var(--uk);height:var(--uk);border-radius:50%;
+  animation:lt-lingk var(--dur) ease-in-out infinite alternate}
+#latar .lt-la{left:-220px;top:-280px;background:var(--lt-c-a);--uk:var(--lt-c-a-uk);--gx:var(--lt-c-a-gx);--gy:var(--lt-c-a-gy);--sk:var(--lt-c-a-sk);--dur:var(--lt-c-a-dur)}
+#latar .lt-lb{right:-240px;bottom:-320px;background:var(--lt-c-b);--uk:var(--lt-c-b-uk);--gx:var(--lt-c-b-gx);--gy:var(--lt-c-b-gy);--sk:var(--lt-c-b-sk);--dur:var(--lt-c-b-dur)}
+#latar .lt-lc{right:14%;top:-190px;background:var(--lt-c-c);--uk:var(--lt-c-c-uk);--gx:var(--lt-c-c-gx);--gy:var(--lt-c-c-gy);--sk:var(--lt-c-c-sk);--dur:var(--lt-c-c-dur)}
+@keyframes lt-lingk{from{transform:translate(0,0) scale(1)}to{transform:translate(var(--gx),var(--gy)) scale(var(--sk))}}
+
+/* 2) Butiran cahaya (padanan bintang): naik pelan lalu memudar. Opacity 0 di awal dan akhir sehingga ulangan tak terlihat */
+#latar .lt-butir{left:calc(var(--x) * 1%);top:calc(var(--y) * 1%);width:var(--s);height:var(--s);border-radius:50%;
+  background:var(--lt-c-butir);opacity:.5;                              /* nilai tengah bila animasi mati */
+  animation:lt-naik calc(var(--t) * 1s / var(--lt-kec)) linear calc(var(--d) * 1s / var(--lt-kec)) infinite}
+#latar .lt-butir.ak{background:var(--lt-c-butir-aksen)}
+@keyframes lt-naik{0%{opacity:0;transform:translateY(0)}20%{opacity:1}80%{opacity:1}
+  100%{opacity:0;transform:translateY(calc(var(--lt-c-naik) * -1))}}
+
+/* 3) Garis kilau (padanan bintang jatuh). Aktif ~1,5 dtk per siklus */
+#latar .lt-kilau{left:calc(var(--x) * 1%);top:calc(var(--y) * 1%);width:var(--lt-c-kilau-p);height:var(--lt-c-kilau-t);border-radius:2px;
+  background:linear-gradient(to right,transparent,var(--lt-c-kilau));
+  opacity:0;transform:rotate(var(--lt-sudut));
+  animation-timing-function:linear;animation-iteration-count:infinite}
+#latar .lt-k1{animation-name:lt-kilau-1;animation-duration:var(--lt-c-k1);animation-delay:var(--lt-c-k1-d)}
+#latar .lt-k2{animation-name:lt-kilau-2;animation-duration:var(--lt-c-k2);animation-delay:var(--lt-c-k2-d)}
+/* 1,5 dtk / 19 dtk = 7,89% ; / 29 dtk = 5,17% */
+@keyframes lt-kilau-1{0%{opacity:0;transform:rotate(var(--lt-sudut)) translateX(0)}1.5%{opacity:1}6%{opacity:1}
+  7.89%,100%{opacity:0;transform:rotate(var(--lt-sudut)) translateX(var(--lt-c-kilau-jarak))}}
+@keyframes lt-kilau-2{0%{opacity:0;transform:rotate(var(--lt-sudut)) translateX(0)}1%{opacity:1}4%{opacity:1}
+  5.17%,100%{opacity:0;transform:rotate(var(--lt-sudut)) translateX(var(--lt-c-kilau-jarak))}}
+
+/* =============================================================================
+   SAKLAR DAN AKSESIBILITAS
+   ============================================================================= */
+/* LATAR_ANIMASI = "mati": latar tampil diam. "hemat": pembungkus bintang tidak bergeser (jumlah dan meteor diatur js/latar.js) */
+#latar[data-mode="mati"] *{animation:none!important;will-change:auto!important}
+#latar[data-mode="hemat"] .lt-pb{animation:none}
+/* Kurangi gerak: semua animasi latar mati, latar tetap tampil diam dengan opacity tengah. Aturan ini ada di sini karena login dan admin belum punya aturan serupa */
+@media (prefers-reduced-motion:reduce){
+  #latar *{animation:none!important;will-change:auto!important}
+  #latar .lt-gelap,#latar .lt-cerah{transition:none}
+}

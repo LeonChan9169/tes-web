@@ -1,0 +1,207 @@
+/* ==========================================================================
+   kaca.css — SiTUASI (desktop): kartu kaca, kilau hover, tata letak bagian
+   Dimuat SETELAH style.css dan sambutan.css.
+   Efek kaca berlaku di SEMUA halaman (Dashboard, Matakuliah, Materi, Tugas, Kalender) lewat `main .card`.
+   Hanya padding 28px, skeleton, kepala kartu seragam, dan tata letak bagian bernomor yang tetap khusus .dsb (dashboard).
+   Ingin kaca lebih/kurang bening: ubah angka alpha di token --kaca-bg* di bawah.
+   --card TIDAK diubah; token kaca memakai awalan --kaca-*.
+   ========================================================================== */
+
+/* ---------- Token per tema ---------- */
+:root{
+  --kaca-ts:0 1px 1px rgba(255,255,255,.35);   /* bayangan teks tipis agar tetap terbaca di atas kaca bening */
+  --kaca-bg:rgba(255,255,255,.07);        /* terang: bening banget (dulu .66) */
+  --kaca-bg-h:rgba(255,255,255,.16);      /* hover: +9 poin */
+  --kaca-bg-fb:rgba(255,255,255,.85);     /* fallback tanpa backdrop-filter */
+  --kaca-bg-hemat:rgba(255,255,255,.55);  /* mode hemat (tanpa blur, dijaga agak pekat) */
+  --kaca-border:rgba(47,97,151,.32);
+  --kaca-border-h:rgba(47,97,151,.36);
+  --kaca-shadow:inset 0 1px 0 rgba(255,255,255,.7),var(--shadow);
+  --kaca-shadow-h:inset 0 1px 0 rgba(255,255,255,.7),var(--shadow-h);
+  --kaca-kilau:rgba(255,255,255,.75);
+  --kaca-garis:rgba(47,97,151,.14);       /* garis tipis kepala kartu & strip bagian */
+  --kaca-spot:6%;
+}
+[data-theme=dark]{
+  --kaca-ts:0 1px 2px rgba(0,0,0,.45);
+  --kaca-bg:color-mix(in srgb,var(--card) 6%,transparent);
+  --kaca-bg-h:color-mix(in srgb,var(--card) 14%,transparent);
+  --kaca-bg-fb:color-mix(in srgb,var(--card) 85%,transparent);
+  --kaca-bg-hemat:color-mix(in srgb,var(--card) 55%,transparent);
+  --kaca-border:rgba(255,255,255,.26);
+  --kaca-border-h:rgba(255,255,255,.26);
+  --kaca-shadow:inset 0 1px 0 rgba(255,255,255,.06),var(--shadow);
+  --kaca-shadow-h:inset 0 1px 0 rgba(255,255,255,.06),var(--shadow-h);
+  --kaca-kilau:rgba(255,255,255,.14);
+  --kaca-garis:rgba(255,255,255,.08);
+}
+
+/* ---------- Navbar: lebih pekat agar teks kartu tidak tembus ---------- */
+header{
+  background:color-mix(in srgb,var(--bg) 90%,transparent);
+  backdrop-filter:blur(18px);
+}
+
+/* ---------- Kartu kaca (semua halaman, lewat main .card) ---------- */
+.dsb .card{padding:28px}   /* jarak dalam khusus dashboard; halaman lain memakai padding aslinya */
+main .card{
+  border-radius:26px;
+  text-shadow:var(--kaca-ts);
+  background:var(--kaca-bg);
+  border:1px solid var(--kaca-border);
+  box-shadow:var(--kaca-shadow);
+  backdrop-filter:blur(4px) saturate(150%);   /* satu-satunya backdrop-filter per kartu; blur tipis agar latar tetap jelas */
+  transition:transform var(--dur) var(--ease-out),box-shadow var(--dur) var(--ease-out),
+             background-color var(--dur) var(--ease-out),border-color var(--dur) var(--ease-out);
+}
+/* style.css: .card.ts / .card.ts.tsd menimpa transition; ulangi + tambah warna */
+main .card.ts{
+  transition:opacity var(--dur-slow) var(--ease-out),transform var(--dur-slow) var(--ease-out),
+             box-shadow var(--dur) var(--ease-out),background-color var(--dur) var(--ease-out),
+             border-color var(--dur) var(--ease-out);
+}
+main .card.ts.tsd{
+  transition:transform var(--dur) var(--ease-out),box-shadow var(--dur) var(--ease-out),
+             background-color var(--dur) var(--ease-out),border-color var(--dur) var(--ease-out);
+}
+.dsb #k-profil{padding:0}                 /* kartu profil punya sampul sendiri */
+.dsb .skel::before{inset:28px}            /* skeleton mengikuti padding baru */
+
+/* Fallback tanpa backdrop-filter */
+@supports not (backdrop-filter:blur(1px)){
+  main .card{background:var(--kaca-bg-fb);backdrop-filter:none}
+}
+/* Mode hemat / reduced motion: tanpa blur, opasitas ~55% */
+html:not(.an) main .card{background:var(--kaca-bg-hemat);backdrop-filter:none}
+
+/* ---------- Kilau hover ---------- */
+main .card:not(.skel)::after{
+  content:"";position:absolute;inset:0;z-index:1;
+  border-radius:inherit;pointer-events:none;
+  clip-path:inset(0 round 20px);            /* kilau tidak keluar sudut; tanpa overflow:hidden pada .card */
+  background:linear-gradient(105deg,transparent 42%,var(--kaca-kilau) 50%,transparent 58%);
+  background-size:260% 100%;
+  background-position:130% 0;               /* posisi diam: di luar kartu (tak terlihat) */
+  background-repeat:no-repeat;
+}
+@keyframes kaca-kilau{from{background-position:130% 0}to{background-position:-30% 0}}
+
+@media (hover:hover) and (pointer:fine){
+  /* border + latar: berlaku juga di mode hemat */
+  main .card:not(.skel):hover{
+    background:var(--kaca-bg-h);
+    border-color:var(--kaca-border-h);
+    box-shadow:var(--kaca-shadow-h);
+  }
+  html:not(.an) main .card:not(.skel):hover{transform:none}   /* tanpa angkat saat hemat */
+
+  /* hanya saat animasi aktif */
+  .an main .card:not(.skel):not(.tsh):hover{transform:translateY(-2px)}
+  .an main .card:not(.skel):hover::after{animation:kaca-kilau 650ms var(--ease-out) 1 forwards}
+  /* keluar = animasi dilepas => posisi kembali instan ke 130% 0 */
+}
+/* Spotlight lama dipertahankan, intensitas 9% -> 6% */
+.an main .card:not(.skel)::before{
+  background:radial-gradient(280px circle at var(--mx,50%) var(--my,50%),
+             color-mix(in srgb,var(--primary) var(--kaca-spot),transparent),transparent 70%);
+}
+/* Fokus keyboard di dalam kartu: batas ikut menerang (tanpa gerak) */
+main .card:focus-within{border-color:var(--kaca-border-h)}
+@media (prefers-reduced-motion:reduce){
+  main .card::after{animation:none!important}
+}
+
+/* ---------- Tata letak: bagian bernomor ---------- */
+.dsb{padding-bottom:8px}
+.dsb-sec+.dsb-sec{margin-top:56px}
+.dsb-hd{margin-bottom:20px}
+.dsb-strip{display:flex;align-items:center;gap:12px}
+.dsb-num{font:600 12px/1 Inter,"Segoe UI",Arial,sans-serif;letter-spacing:.08em;color:var(--primary);font-variant-numeric:tabular-nums}
+.dsb-line{flex:1;height:1px;background:var(--kaca-garis);opacity:.6}
+.dsb-sl{font:600 12px/1 Inter,"Segoe UI",Arial,sans-serif;font-style:normal;color:var(--muted);opacity:.6}
+.dsb-lab{margin:0;font:700 12px/1 Inter,"Segoe UI",Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--text)}
+.dsb-cap{font:600 10.5px/1 Inter,"Segoe UI",Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);opacity:.8}
+.dsb-ttl{font-family:Montserrat,"Segoe UI",Arial,sans-serif;font-weight:700;font-size:22px;line-height:1.25;margin-bottom:6px}
+.dsb-desc{font-size:14px;line-height:1.5;color:var(--muted)}
+
+.dsb-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:24px;align-items:stretch}
+.dsb-grid .c7{grid-column:span 7}
+.dsb-s1 .card{min-height:200px}
+.dsb-s1 #k-ringkasan{min-height:260px}
+.dsb-s2 .card{min-height:340px}
+.dsb-s3 .card{min-height:320px}
+.dsb-s4 .card{min-height:320px}
+
+/* ---------- Kepala kartu seragam: ikon 32 + judul 15/600 + slot kanan + garis tipis ---------- */
+.dsb .ch{
+  margin-bottom:16px;padding-bottom:14px;
+  border-bottom:1px solid var(--kaca-garis);
+  min-height:46px;
+}
+.dsb .ch .cip{width:32px;height:32px}
+.dsb .ch h2{font-size:15px;font-weight:600}
+
+/* ==========================================================================
+   Patch S3 — Pembaca dokumen (modal kaca berisi iframe Google Drive /preview)
+   Memakai token yang sudah ada: --kaca-bg-fb, --kaca-border, --kaca-shadow-h, --kaca-garis, --primary, --text, --muted.
+   Tema terang/gelap mengikuti nilai token di atas.
+   ========================================================================== */
+.doc-ov{
+  position:fixed;inset:0;z-index:950;
+  background:rgba(11,18,32,.62);
+  backdrop-filter:blur(8px);
+  display:grid;place-items:center;padding:16px;
+  opacity:0;transition:opacity .22s ease;
+  overscroll-behavior:contain;
+}
+.doc-ov.on{opacity:1}
+.doc-modal{
+  width:min(1040px,96vw);height:min(88vh,860px);
+  display:flex;flex-direction:column;
+  border-radius:22px;overflow:hidden;
+  background:var(--kaca-bg-fb);
+  border:1px solid var(--kaca-border);
+  box-shadow:var(--kaca-shadow-h);
+  backdrop-filter:blur(16px) saturate(160%);
+  color:var(--text);
+  transform:translateY(12px) scale(.98);
+  transition:transform .25s var(--ease-out);
+}
+.doc-ov.on .doc-modal{transform:none}
+.doc-hd{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:14px 18px;border-bottom:1px solid var(--kaca-garis);
+}
+.doc-hd .cip{flex:none}
+.doc-tx{flex:1;min-width:0}
+.doc-ttl{display:block;font-weight:600;font-size:15px;line-height:1.35;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.doc-sub{display:block;font-size:12px;line-height:1.3;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.doc-ak{display:flex;align-items:center;gap:8px;flex:none}
+.doc-ak .btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;text-decoration:none}
+.doc-ak .btn .i{width:14px;height:14px}
+.doc-ak .ib2{background:transparent;color:var(--text);cursor:pointer}
+.doc-body{position:relative;flex:1;min-height:0;background:rgba(0,0,0,.04)}
+.doc-load{position:absolute;inset:0;display:grid;place-items:center;padding:16px;text-align:center;font-size:14px;color:var(--muted);pointer-events:none}
+.doc-frame{width:100%;height:100%;border:0;display:block}
+
+@supports not (backdrop-filter:blur(1px)){
+  .doc-ov{background:rgba(11,18,32,.8)}
+  .doc-modal{background:var(--card);backdrop-filter:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .doc-ov,.doc-modal{transition:none}
+}
+@media (max-width:640px){
+  .doc-ov{padding:8px}
+  .doc-modal{width:100%;height:92vh;border-radius:16px}
+  .doc-hd{padding:10px 12px}
+}
+
+/* ---------- Patch S3/S4 — susunan tombol Lihat/Download pada kartu ---------- */
+.mtl-act{align-items:center}                                                 /* Dashboard: dua tombol bulat berdampingan di kanan baris */
+.mtl .it>div{padding-right:2px}
+.mcd{display:flex;flex-direction:column}                                       /* setara grid .tcd (item tetap melebar); margin-top:auto menempelkan tombol di dasar kartu */
+.mcd-act .btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;height:32px}  /* tinggi seragam */
+.mcd-act .btn .i{width:14px;height:14px}
+.fb-act{align-items:center}
+.tt.tm .mak{flex-wrap:wrap}                                                  /* Halaman Materi, tampilan tabel */
